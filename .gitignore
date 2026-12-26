@@ -19,3 +19,6 @@ node_modules/
 
 # internal business docs — not for the public repo
 business/
+
+# v4 review screenshots (about 28 MB)
+docs/v4/shots/

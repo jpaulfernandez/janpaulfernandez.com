@@ -14,33 +14,30 @@
  *   data-src         full-resolution image URL          (required)
  *   data-alt         alt text for the enlarged image    (required)
  *   data-caption     caption line under the image       (optional)
+ *   data-no          frame number within the set        (required)
  *   data-href        link rendered after the caption    (optional)
  *   data-href-label  label for that link                (optional)
  *
- * The ground is white like the rest of the site (a viewer is not a dark
- * theme). No blur, no scrim, no motion: a hairline is the only surface.
+ * The ground is ink, the controls are plain words, and a frame fades in over
+ * 120ms (in gallery.ts). No sheet, no blur, no chrome.
  */
 ---
 
-<dialog id="photo-modal" class="lightbox-dialog" aria-label="Photo viewer">
-  <div class="lightbox-inner">
-    <button id="modal-close" type="button" class="lightbox-btn lightbox-close" aria-label="Close viewer">
-      ✕
-    </button>
+<dialog id="photo-modal" class="viewer" aria-label="Photo viewer">
+  <div class="stage">
+    <img id="modal-img" src="" alt="" draggable="false" />
+  </div>
 
-    <div class="lightbox-image-wrap">
-      <img id="modal-img" src="" alt="" class="lightbox-img" draggable="false" />
-    </div>
-
-    <div class="lightbox-meta">
-      <span id="modal-caption" class="lightbox-caption"></span>
-      <a id="modal-link" class="lightbox-link" href="" hidden></a>
-    </div>
-
-    <div class="lightbox-controls">
-      <button id="modal-prev" type="button" class="lightbox-btn" aria-label="Previous photo">←</button>
-      <span id="modal-counter" class="lightbox-counter" aria-live="polite"></span>
-      <button id="modal-next" type="button" class="lightbox-btn" aria-label="Next photo">→</button>
+  <div class="bar">
+    <p class="words" aria-live="polite">
+      <span id="modal-no"></span>
+      <span id="modal-caption"></span>
+      <a id="modal-link" class="hit" href="" hidden></a>
+    </p>
+    <div class="controls">
+      <button id="modal-prev" type="button">Previous</button>
+      <button id="modal-next" type="button">Next</button>
+      <button id="modal-close" type="button">Close</button>
     </div>
   </div>
 </dialog>
@@ -50,7 +47,7 @@
   :global(html:has(dialog[open])) { overflow: hidden; }
 
   /* dvw/dvh so iOS Safari's moving toolbars never crop the controls. */
-  .lightbox-dialog {
+  .viewer {
     position: fixed;
     inset: 0;
     width: 100dvw;
@@ -58,58 +55,27 @@
     max-width: 100dvw;
     max-height: 100dvh;
     margin: 0;
-    padding: 0;
+    padding: clamp(16px, 2vw, 28px) var(--margin) 0;
     border: 0;
-    background: var(--color-paper);
-    color: var(--color-ink-900);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
-  .lightbox-dialog::backdrop { background: var(--color-paper); }
+  .viewer[open] { display: flex; flex-direction: column; }
+  .viewer::backdrop { background: var(--color-ink); }
+  .viewer :focus-visible { outline-color: var(--color-paper); }
 
-  .lightbox-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    padding: 4rem 1rem 1rem;
-    box-sizing: border-box;
-  }
-
-  .lightbox-btn {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    line-height: 1;
-    color: var(--color-ink-900);
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-  }
-  .lightbox-btn:hover { border-color: var(--color-ink-400); }
-  .lightbox-close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-  }
-
-  /* The stage. touch-action: none here only, so the viewer's own pinch and
-   * pan get every pointer; page zoom stays available everywhere else. */
-  .lightbox-image-wrap {
+  /* touch-action: none here only, so the viewer's own pinch and pan get every
+   * pointer; page zoom stays available everywhere else. */
+  .stage {
     flex: 1;
     min-height: 0;
-    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     touch-action: none;
   }
-  .lightbox-img {
+  .stage img {
     max-width: 100%;
     max-height: 100%;
     width: auto;
@@ -121,37 +87,34 @@
     cursor: zoom-in;
   }
 
-  /* Caption + provenance. On the library this is what tells you which set a
-   * photo came from, so the set pages stay one click away. */
-  .lightbox-meta {
+  .bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 40px;
+    padding-block: 10px 14px;
+  }
+  .words {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: center;
-    gap: 0.75rem;
-    padding-top: 0.75rem;
-    font-size: var(--text-small);
-    text-align: center;
-    flex-shrink: 0;
-  }
-  .lightbox-caption { color: var(--color-ink-600); }
-  .lightbox-link { color: var(--color-red-700); }
-  .lightbox-link[hidden] { display: none; }
-
-  .lightbox-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding-top: 0.75rem;
-    flex-shrink: 0;
-  }
-  .lightbox-counter {
-    min-width: 5rem;
-    text-align: center;
+    gap: 2px 20px;
     font-family: var(--font-mono);
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink-400);
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+  .words a { text-decoration: underline; text-underline-offset: 0.22em; }
+  .words a[hidden] { display: none; }
+  .controls { display: flex; gap: 28px; flex-shrink: 0; }
+  .controls button { padding-block: 10px; font-weight: 500; }
+  .controls button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+
+  @media (max-width: 820px) {
+    .viewer { padding-inline: 0; }
+    .bar { flex-direction: column; padding-inline: var(--margin); }
+    /* Two lines held, so the photograph does not jump with the caption. */
+    .words { align-content: start; min-height: 4.5em; }
+    .controls { width: 100%; }
+    #modal-close { margin-left: auto; }
   }
 </style>

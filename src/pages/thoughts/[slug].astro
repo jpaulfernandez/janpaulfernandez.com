@@ -14,12 +14,17 @@ export async function getStaticPaths() {
   const allPosts = await getPublishedThoughts();
 
   return allPosts.map((post, index) => {
-    const relatedPosts = getRelatedThoughts(post, allPosts);
     // Since allPosts is sorted newest-first (publishedDate desc):
     // Older post is at index + 1
     const prevPost = index + 1 < allPosts.length ? allPosts[index + 1] : null;
     // Newer post is at index - 1
     const nextPost = index - 1 >= 0 ? allPosts[index - 1] : null;
+
+    // The neighbours already have their own links right above Related.
+    const relatedPosts = getRelatedThoughts(
+      post,
+      allPosts.filter((p) => p !== prevPost && p !== nextPost),
+    );
 
     return {
       params: { slug: post.id },

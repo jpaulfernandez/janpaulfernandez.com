@@ -26,6 +26,7 @@ Carried forward from the archived tracker on 2026-10-29; items the rebuild makes
 - **Phase 32 live checks (need a Vercel preview, README rule 9).** (a) Web3Forms test submission on `/work-with-me/` lands on `/thanks/` — sends one email to Paul, tell him first (32.4). (b) The seven old URLs (`/workshop`, `/workshops`, `/workshops/`, `/workshops/ai-fluency/`, `/workshops/leadership-ai/`, `/workshops/ai-for-business/`, `/workshops/vibe-coding/`) each return one-hop 301 to the target in `astro.config.mjs`, `#advise` surviving. (c) Paste `/work-with-me/` and one tier page into validator.schema.org and Google's Rich Results Test (JSON-LD parses locally: Service x4, FAQPage). The built `.vercel/output/config.json` matches the table, but its sources are slash-less (`^/workshops/ai-fluency$`) and sit behind the adapter's no-slash-to-slash 308 rule, so Vercel may need an extra entry per slash form if a hop is added (32.8).
 - **Phase 33 seed entries (33.5).** (a) Confirm the seven-entry list (kind, year, summary), and whether PHVote 2019 and 2022 stay two entries. (b) Rappler CMS migration year is a PLACEHOLDER `2023` (the repo gives only the 2018-2023 tenure); entry ships only if Paul accepts it or supplies the year. (c) Anakloud role `Tech lead` rests on rebuild-plan.md:139 only; confirm. (d) The AIM capstone is NOT seeded: Paul has not named it. (e) Oddhalls `<title>` changed from "Oddhalls — Local-first photo editor & photobook designer" to "Oddhalls — Paul Fernandez" (33.2/33.3); confirm, or put the descriptor back into the frontmatter `title`. See `docs/rebuild/notes/phase-33.md`.
 - **Phase 35 (gallery).** (a) 35.7: pinch on the grid and in the viewer tested on a real iPhone (Safari) and Android (Chrome); also confirm the white viewer ground. (b) Optional: per-photo dates (`photos[].date`) for any new shoot; the 95 existing photos have no date data (EXIF stripped) and use their set's date. See `docs/rebuild/notes/phase-35.md`.
+- **Phase 37 (v4 redesign).** Everything in `docs/v4/decisions.md` is a call made for Paul while he was away: read the table and overrule what he disagrees with (the bigger ones: Home leads with his name and the offer moves to the ending; the program steps, mode sentences and "first call" line are off Home; About's Connect sentence, article bylines and visible breadcrumbs are gone; the Colophon's wording was corrected to the new fonts, GSAP and two inks). Still his: a cold read of the logo; covers for six projects and four essays; an Oddhalls spread with his own photographs; the GA4 check for client-side page views; a denser layout for the 50-photo Wanderland set (the page is about 34,000px tall); Wanderland frames 45, 49 and 50 look like repeats of Daniel Caesar frames; visual review on a real phone, Safari and Firefox (not done before the deploy he asked for on 2026-12-26).
 - **Wikidata item** (Phase 30 B2): create it and add the Q-ID to `sameAs`. Off-site, no code.
 - Phase 31 visual review (31.9 last box / Phase 31 DoD) — main is local-only, nothing pushed; review on a preview before pushing.
 - **GitHub profile URL for the footer (31.8).** No profile URL exists in the repo; the footer omits GitHub until Paul confirms `https://github.com/jpaulfernandez` (one line in `elsewhere` in `BaseLayout.astro`).
@@ -107,6 +108,23 @@ Carried forward from the archived tracker on 2026-10-29; items the rebuild makes
 - [x] (2026-10-29) 36.5 Whole-rebuild DoD (automated items pass; Paul items in launch checklist)
 - [ ] 36.6 Launch (Paul)
 - [ ] **Phase 36 Definition of Done**
+
+## v4 redesign, "Proof" (asked for by Paul 2026-12-26)
+
+Paul asked for a full visual redesign that keeps content and IA: zine and analog, ink `#050517` and fatigue green on white, dithered photographs, GSAP, a transition on every page change. Source of truth: [docs/v4/brandbook.md](docs/v4/brandbook.md); calls made for him: [docs/v4/decisions.md](docs/v4/decisions.md); reviews: `docs/v4/reviews/`; reference mockup: `docs/v4/mockups/hifi/`. Worked on local branch `v4-redesign`. This phase replaces the v3 palette, fonts, zero-JS and no-animation-library rules.
+
+### Phase 37 — v4 redesign
+
+- [x] (2026-12-26) 37.1 Brandbook, lo-fi wireframes, lo-fi review
+- [x] (2026-12-26) 37.2 JPF lily monogram (Affinity master and SVG cuts in `docs/v4/logo/`)
+- [x] (2026-12-26) 37.3 Hi-fi Home mockup and hi-fi review
+- [x] (2026-12-26) 37.4 Foundation: tokens, fonts, global CSS, layout (header, footer, lily bed, folio, crop marks), bundled script (GSAP, develop, wipe, set type), ClientRouter and prefetch, Home
+- [x] (2026-12-26) 37.5 Thoughts index, topic pages, article; Projects index and project page; About; Now
+- [x] (2026-12-26) 37.6 Gallery contact sheet, set pages and viewer; Work with me, program and tier pages; 404, thanks, colophon, sitemap; OG image re-theme
+- [x] (2026-12-26) 37.7 CLAUDE.md and spec.md rules updated to v4
+- [x] (2026-12-26) 37.8 Verify: build, `astro check` (0 errors), 77 tests, JS per page about 37–39 KB gzip, no-JS and reduced-motion passes, no overflow at 320–1440 on all 37 pages, one h1 per page. Headless Chrome only: a real phone, Safari, Firefox, Windows at 125%, axe on the stage C pages, Lighthouse and the live redirects on a Vercel preview are still to do (see Blocked)
+- [x] (2026-12-26) 37.9 Paul's review fixes: a hairline between the Home Thoughts rows; Home's Now block and `/now/` drawn as a timeline (spine and square nodes)
+- [x] (2026-12-26) **Phase 37 Definition of Done** (Paul reviewed the local build, asked for the two fixes in 37.9, then said to commit and deploy)
 
 ## Out of scope — do not build
 

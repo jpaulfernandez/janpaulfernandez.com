@@ -1,19 +1,17 @@
 ---
 // Generic project page (33.3). Every case study is an MDX entry in
 // src/content/projects; an entry without a body gets no page at all.
-// Zero client JS (README rule 7).
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/JsonLd.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import ProjectRow from '../../components/ProjectRow.astro';
+import LedgerRow from '../../components/LedgerRow.astro';
 import KeyTakeaway from '../../components/blocks/KeyTakeaway.astro';
 import Callout from '../../components/blocks/Callout.astro';
 import PullQuote from '../../components/blocks/PullQuote.astro';
 import Embed from '../../components/blocks/Embed.astro';
 import ProseImage from '../../components/ProseImage.astro';
 import { breadcrumbs, person, webPage } from '../../lib/schema';
-import { getProjects, hasPage, KIND_NOUN, relatedProjects } from '../../lib/projects';
+import { getProjects, hasPage, relatedProjects } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const withPages = (await getProjects()).filter(hasPage);
@@ -30,7 +28,6 @@ const components = { KeyTakeaway, Callout, PullQuote, Embed, img: ProseImage };
 const description = p.metaDescription ?? p.summary;
 const url = `/projects/${project.id}/`;
 const host = p.link ? new URL(p.link).hostname : null;
-const kicker = [KIND_NOUN[p.kind], p.period ?? p.year, p.role].filter(Boolean).join(' · ');
 
 const trail = [
   { name: 'Home', url: '/' },
@@ -41,36 +38,62 @@ const trail = [
 const seoData = [webPage({ url, name: p.title, description }), breadcrumbs(trail), person()];
 ---
 
-<BaseLayout title={p.title} description={description} ogImage={`/og/projects-${project.id}.png`}>
+<BaseLayout title={p.title} description={description} ogImage={`/og/projects-${project.id}.png`} close>
   <JsonLd data={seoData} slot="head" />
 
   <div class="shell">
-    {/* Head — opens the page; no rule. */}
-    <section class="section">
-      <Breadcrumbs items={trail} />
-      <p class="kicker mt-12">{kicker}</p>
-      <h1 class="display mt-6 max-w-[16ch]">{p.title}</h1>
-      <p class="subtext mt-8 mb-0 max-w-[54ch]">{p.summary}</p>
-      {/* Hairline, not red: the header already carries the one red fill
-          above the fold (rebuild-plan §3.1). */}
-      {host && (
-        <a href={p.link} rel="noopener" class="btn btn-ghost mt-10 max-w-full whitespace-normal leading-snug">Visit {host} ↗</a>
-      )}
-    </section>
+    <header class="masthead cols">
+      <h1 class="display"><span class="ln"><span>{p.title}</span></span></h1>
+      <p class="meta">
+        <span class="mono">{p.period ?? p.year}</span>
+        {p.role && <span>{p.role}</span>}
+        {host && <a href={p.link} rel="noopener" class="link mk hit">Visit {host}</a>}
+      </p>
+      <p class="who">{p.summary}</p>
+    </header>
 
-    <section class="section section-ruled">
+    <div class="body rule">
       <div class="prose">
         <Content components={components} />
       </div>
-    </section>
-
-    {related.length > 0 && (
-      <section class="section section-ruled" aria-labelledby="related-heading">
-        <h2 id="related-heading" class="kicker">Related</h2>
-        <ul class="rows mt-8">
-          {related.map((r) => <ProjectRow project={r} />)}
-        </ul>
-      </section>
-    )}
+    </div>
   </div>
+
+  {related.length > 0 && (
+    <section class="sec shell" aria-labelledby="related-heading">
+      <div class="sec-top">
+        <h2 id="related-heading" class="sec-title">Related</h2>
+      </div>
+      <ul class="led">
+        {related.map((r) => <LedgerRow project={r} />)}
+      </ul>
+    </section>
+  )}
 </BaseLayout>
+
+<style>
+  .body { padding-top: clamp(32px, 3.4vw, 52px); }
+
+  /* Text holds the measure; screenshots and fact tables take the content width. */
+  .prose { max-width: none; }
+  .prose > :global(*) { max-width: var(--measure); }
+  .prose > :global(:is(table, .pull-quote, p:has(> img))) { max-width: none; }
+  .prose > :global(:is(table, p:has(> img))) { margin-block: 3rem; }
+  .prose :global(img) { width: 100%; height: auto; }
+  .prose :global(img[data-tall]) { max-width: 26rem; }
+  /* The window's rounded corners are in the file; crop them square. */
+  .prose > :global(p:has(> img:not([data-tall]))) { overflow: clip; }
+  .prose > :global(p > img:not([data-tall])) { transform: scale(1.014); }
+
+  /* The italic line under a screenshot is its caption. */
+  .prose > :global(p:has(> img):has(+ p > em:only-child)) { margin-bottom: 0; }
+  .prose > :global(p:has(> img) + p:has(> em:only-child)) {
+    margin-block: 12px 3rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-600);
+  }
+  .prose > :global(p:has(> img) + p > em:only-child) { font-style: normal; }
+</style>

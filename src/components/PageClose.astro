@@ -1,0 +1,15 @@
+---
+// How a page ends: the green Work with me button, then the email address.
+// Home places it in its own ending; other pages set `close` on BaseLayout,
+// which passes the address in.
+interface Props {
+  email: string;
+}
+
+const { email } = Astro.props;
+---
+
+<p class="page-close">
+  <a href="/work-with-me/" class="btn btn-primary">Work with me</a>
+  <a href={`mailto:${email}`} class="mail mk hit">{email}</a>
+</p>

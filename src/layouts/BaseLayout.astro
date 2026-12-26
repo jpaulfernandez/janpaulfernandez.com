@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css';
-import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
-import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import { PERSON_SUMMARY } from '../lib/schema';
+import { ClientRouter } from 'astro:transitions';
+import bricolageUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
+import Monogram from '../assets/logo/jpf-lily-header.svg';
+import PageClose from '../components/PageClose.astro';
 
 interface Props {
   title: string;
@@ -16,6 +17,8 @@ interface Props {
   /** Error pages: nothing should nominate a 404 as the canonical version of anything. */
   noCanonical?: boolean;
   bodyClass?: string;
+  /** End the page with the Work with me button and the email address. */
+  close?: boolean;
 }
 
 const {
@@ -27,6 +30,7 @@ const {
   isHome = false,
   noCanonical = false,
   bodyClass,
+  close = false,
 } = Astro.props;
 
 // Google cuts titles around 60 characters. When the " — Paul Fernandez" suffix
@@ -41,18 +45,15 @@ const resolvedOgImage = new URL(ogImage ?? '/og/home.png', Astro.site);
 // Hrefs carry the trailing slash so every internal link points at the same URL
 // the page declares as canonical — otherwise the whole link graph lands one
 // redirect short of the indexed URL.
-// rebuild-plan §4: six sections, left to right. Home is the wordmark.
+// Home is the monogram; Work with me stands apart, last.
 const navItems = [
-  { href: '/work-with-me/', label: 'Work with me' },
   { href: '/projects/', label: 'Projects' },
   { href: '/thoughts/', label: 'Thoughts' },
   { href: '/gallery/', label: 'Gallery' },
   { href: '/about/', label: 'About' },
   { href: '/now/', label: 'Now' },
 ];
-
-// The one red fill in the chrome. Lands on the enquiry form on Work with me.
-const cta = { href: '/work-with-me/#enquire', label: 'Book a scoping call' };
+const WORK = '/work-with-me/';
 
 // GitHub is omitted until Paul confirms the profile URL (plan.md, Blocked).
 const elsewhere = [
@@ -67,10 +68,17 @@ const thisSite = [
   { href: '/colophon/', label: 'Colophon' },
   { href: '/llms.txt', label: 'llms.txt' },
 ];
+// First item is the mailto link above; PageClose needs the bare address.
+const email = elsewhere[0].href.replace('mailto:', '');
+// Feeds and text files are not pages, so the router must not fetch them.
+const isFile = (href: string) => /\.\w+$/.test(href) && !href.startsWith('http');
 
 const year = new Date().getFullYear();
 
 const currentPath = Astro.url.pathname;
+// Page numbers in nav order. A child page carries none.
+const folio = ['/', ...navItems.map((i) => i.href), WORK].indexOf(currentPath) + 1;
+
 const isNavActive = (href: string) => {
   if (href === '/thoughts/') {
     return currentPath.startsWith('/thoughts/') || currentPath.startsWith('/topics/');
@@ -80,18 +88,36 @@ const isNavActive = (href: string) => {
 };
 ---
 
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     {/*
-      Must run before first paint. Progressive-enhancement scripts (the
-      Thoughts/Projects filters, the Gallery controls in Phase 35) key off
-      this class: any hidden resting state sits behind a `.js` ancestor
-      selector, so a page whose scripts are blocked or broken stays usable.
+      Must run before first paint. `.js` gates every hidden resting state;
+      `.settype` holds back the h1 on its first view in a session so it can
+      rise. Both go if the bundled script fails or is late, which leaves the
+      complete no-script page. scripts/proof.ts takes over from here.
     */}
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      (function (d) {
+        d.classList.add('js');
+        try {
+          var k = 'seen:' + location.pathname;
+          var nav = performance.getEntriesByType('navigation')[0] || {};
+          if (!sessionStorage.getItem(k) && nav.type !== 'back_forward' && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('settype');
+          sessionStorage.setItem(k, '1');
+        } catch (e) {}
+        function drop() {
+          d.classList.remove('settype');
+          if (!window.PROOF) d.classList.remove('js');
+        }
+        addEventListener('error', function (e) {
+          if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') drop();
+        }, true);
+        setTimeout(drop, 1200);
+      })(document.documentElement);
+    </script>
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -127,10 +153,13 @@ const isNavActive = (href: string) => {
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <link rel="alternate" type="text/plain" href="/llms-full.txt" title="llms-full.txt" />
 
-    <!-- Critical font preloads: Fraunces draws the headings above the fold,
-         Inter the body under it. JetBrains Mono and other subsets load on demand. -->
-    <link rel="preload" as="font" type="font/woff2" href={frauncesUrl} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={interUrl} crossorigin />
+    <!-- Bricolage draws everything above the fold. The other two load on demand. -->
+    <link rel="preload" as="font" type="font/woff2" href={bricolageUrl} crossorigin />
+
+    {/* Client-side navigation and prefetch (every internal link on hover; the
+        header's links as soon as they are in view). The sheet in
+        scripts/proof.ts is the only transition. */}
+    <ClientRouter />
 
     <!-- Google tag (gtag.js) -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-KJX3LCC0SZ"></script>
@@ -148,234 +177,227 @@ const isNavActive = (href: string) => {
   <body class={`min-h-screen flex flex-col ${bodyClass ?? ''}`}>
     <a href="#main" class="skip-link">Skip to content</a>
 
-    {/*
-      v3 masthead: a plain bar in normal flow with a 1px rule under it.
-      Wordmark left, six section links, one red button right. Below 64rem the
-      links fold into a native <details> sheet — no script, no aria-expanded
-      to keep in sync; it closes on navigation because the page reloads.
-    */}
-    <header class="site-header">
-      <div class="shell header-bar">
-        <a href="/" class="wordmark" aria-label="Paul Fernandez — home">Paul Fernandez</a>
+    <div class="sheet" transition:persist="sheet" aria-hidden="true"></div>
+    <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
 
-        <nav aria-label="Main" class="desktop-nav">
-          <ul class="nav-list">
+    <header class="head shell">
+      <a
+        href="/"
+        class="brand"
+        aria-label="Paul Fernandez, home"
+        aria-current={currentPath === '/' ? 'page' : undefined}
+        data-astro-prefetch="viewport"
+      >
+        <Monogram aria-hidden="true" />
+        {currentPath !== '/' && <span class="wordmark">Paul Fernandez</span>}
+      </a>
+
+      <nav class="nav" aria-label="Main">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class="mk hit"
+            aria-current={isNavActive(item.href) ? 'page' : undefined}
+            data-astro-prefetch="viewport"
+          >{item.label}</a>
+        ))}
+      </nav>
+
+      <a
+        href={WORK}
+        class="work"
+        aria-current={isNavActive(WORK) ? 'page' : undefined}
+        data-astro-prefetch="viewport"
+      >Work with me</a>
+
+      <nav class="menu-nav" aria-label="Menu">
+        <details class="menu">
+          <summary>Menu</summary>
+          <ul>
             {navItems.map((item) => (
               <li>
-                <a
-                  href={item.href}
-                  aria-current={isNavActive(item.href) ? 'page' : undefined}
-                  class="nav-link"
-                >
+                <a href={item.href} aria-current={isNavActive(item.href) ? 'page' : undefined}>
                   {item.label}
                 </a>
               </li>
             ))}
           </ul>
-        </nav>
-
-        <div class="header-actions">
-          <a href={cta.href} class="btn btn-primary header-cta">{cta.label}</a>
-
-          <details class="mobile-nav">
-            <summary class="mobile-summary mono-micro">Menu</summary>
-            <nav aria-label="Mobile" class="mobile-sheet">
-              <div class="shell">
-                <ul class="mobile-list">
-                  {navItems.map((item) => (
-                    <li>
-                      <a
-                        href={item.href}
-                        aria-current={isNavActive(item.href) ? 'page' : undefined}
-                        class="mobile-link"
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <a href={cta.href} class="btn btn-primary mobile-cta">{cta.label}</a>
-              </div>
-            </nav>
-          </details>
-        </div>
-      </div>
+        </details>
+      </nav>
     </header>
 
     <main id="main" class="flex-1">
       <slot />
+      {close && (
+        <div class="sec shell">
+          <div class="rule pt-10"><PageClose email={email} /></div>
+        </div>
+      )}
     </main>
 
-    <footer class="site-footer">
-      <div class="shell">
-        <p class="subtext footer-summary">{PERSON_SUMMARY}</p>
-
-        <div class="footer-rows">
-          <ul class="footer-list" aria-label="Elsewhere">
-            {elsewhere.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  {...(link.href.startsWith('http')
-                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                    : {})}
-                  class="footer-link"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <ul class="footer-list" aria-label="This site">
-            {thisSite.map((link) => (
-              <li><a href={link.href} class="footer-link">{link.label}</a></li>
-            ))}
-          </ul>
-          <p class="mono-micro footer-copy">© {year} Paul Fernandez</p>
-        </div>
-      </div>
+    <footer class="foot">
+      <ul class="links shell">
+        {[...elsewhere, ...thisSite].map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="mk hit"
+              rel={link.href.startsWith('http') ? 'noopener' : undefined}
+              data-astro-reload={isFile(link.href) ? '' : undefined}
+              data-astro-prefetch={isFile(link.href) ? 'false' : undefined}
+            >{link.label}</a>
+          </li>
+        ))}
+        <li class="copyright">© {year} Paul Fernandez</li>
+      </ul>
+      <div class:list={['bed', { 'bed-full': isHome }]} aria-hidden="true"></div>
+      <p class="folio shell mono">{folio > 0 && String(folio).padStart(2, '0')}</p>
     </footer>
 
+    <script>
+      import '../scripts/proof';
+    </script>
+
     <style>
-      /* ---- Masthead ----------------------------------------------------- */
-      .site-header {
-        position: relative;
-        border-bottom: 1px solid var(--line);
-        background: var(--color-paper);
-      }
-      .header-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.5rem;
-        padding-block: 1rem;
-      }
-
-      .wordmark {
-        font-family: var(--font-display);
-        font-size: var(--text-lead);
-        font-weight: 500;
-        letter-spacing: -0.02em;
-        color: var(--color-ink-900);
-        text-decoration: none;
-      }
-
-      .nav-list {
-        display: flex;
-        align-items: baseline;
-        gap: 1.5rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .nav-link {
-        font-size: var(--text-small);
-        color: var(--color-ink-900);
-        text-decoration: none;
-      }
-      .nav-link:hover,
-      .nav-link[aria-current='page'] {
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 0.4em;
-      }
-
-      .header-actions {
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-      }
-      .header-cta { font-size: var(--text-small); }
-
-      /* Mobile sheet: native <details>. The marker is replaced by the word. */
-      .mobile-summary {
-        cursor: pointer;
-        list-style: none;
-        color: var(--color-ink-900);
-        padding-block: 0.5rem;
-      }
-      .mobile-summary::-webkit-details-marker { display: none; }
-      .mobile-nav[open] .mobile-summary::after { content: ' ×'; }
-
-      .mobile-sheet {
+      /* ---- Page frame ---------------------------------------------------- */
+      .crop {
         position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        z-index: 10;
+        z-index: 70;
+        width: 15px;
+        height: 15px;
+        pointer-events: none;
+        border: 0 solid var(--color-fatigue-200);
+      }
+      .tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+      .tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+      .bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+      .br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+      /* ---- Page wipe (scripts/proof.ts) ----------------------------------
+       * Under the header, so the header stays put. The edge is one 8x30
+       * bitmap drawn at 6px a cell, flipped for the trailing side. */
+      .sheet {
+        position: fixed;
+        inset: 0 0 auto;
+        height: 100lvh;
+        z-index: 50;
+        visibility: hidden;
+        pointer-events: none;
+        background: var(--color-fatigue);
+      }
+      .sheet::before,
+      .sheet::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        bottom: calc(100% - 1px);
+        height: 180px;
+        background: url('../assets/sheet-edge.png') 0 0 / 48px 180px repeat-x;
+        image-rendering: pixelated;
+      }
+      .sheet::after { bottom: auto; top: calc(100% - 1px); transform: scaleY(-1); }
+
+      /* ---- Header --------------------------------------------------------- */
+      .head {
+        position: relative;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding-block: 21px 17px;
         background: var(--color-paper);
-        border-bottom: 1px solid var(--line);
-        padding-bottom: 2rem;
       }
-      .mobile-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .mobile-list li + li { border-top: 1px solid var(--line); }
-      .mobile-link {
-        display: block;
-        padding: 0.875rem 0;
-        font-family: var(--font-display);
-        font-size: var(--text-h3);
-        font-weight: 500;
-        letter-spacing: -0.02em;
-        color: var(--color-ink-900);
-        text-decoration: none;
-      }
-      .mobile-link[aria-current='page'] {
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 0.2em;
-      }
-      .mobile-cta { margin-top: 1.5rem; }
-
-      /* Breakpoints by media query, not `md:`/`lg:` utilities: Astro scopes
-       * these selectors with an attribute, which outranks a single Tailwind
-       * class, so a utility would lose (CLAUDE.md). */
-      .desktop-nav,
-      .header-cta { display: none; }
-      @media (min-width: 48rem) {
-        .header-cta { display: inline-flex; }
-        .mobile-cta { display: none; }
-      }
-      @media (min-width: 64rem) {
-        .desktop-nav { display: block; }
-        .mobile-nav { display: none; }
-      }
-
-      /* ---- Footer ------------------------------------------------------- */
-      .site-footer {
-        padding-block: var(--space-xl);
-        border-top: 1px solid var(--line);
-      }
-      .footer-summary { margin: 0; max-width: var(--measure); }
-      .footer-rows {
-        margin-top: var(--space-l);
+      .brand {
         display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 1rem 2.5rem;
+        align-items: center;
+        gap: 14px;
+        font-size: 1.125rem;
+        font-weight: 600;
+        font-stretch: 90%;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
       }
-      .footer-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 1.5rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .footer-link {
-        font-size: var(--text-small);
-        color: var(--color-ink-600);
-        text-decoration: none;
-      }
-      .footer-link:hover {
-        color: var(--color-ink-900);
+      .brand :global(svg) { height: 48px; width: auto; }
+      .nav { display: flex; gap: 30px; margin-left: auto; font-weight: 500; }
+      .nav a[aria-current],
+      .work {
         text-decoration: underline;
-        text-underline-offset: 0.3em;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.35em;
       }
-      .footer-copy { margin: 0; }
+      .work {
+        margin-left: 26px;
+        padding-block: 10px;
+        color: var(--color-fatigue-700);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .work:hover, .work[aria-current] { color: var(--color-ink); }
+      .menu-nav { display: none; }
+
+      /* ---- Footer --------------------------------------------------------- */
+      .foot { margin-top: clamp(96px, 11vw, 168px); }
+      .links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+      .copyright { margin-left: auto; color: var(--color-ink-600); }
+      /* Pixel art, 960 cells wide and tiling: --px is the size of a cell. */
+      .bed {
+        --px: 2px;
+        height: calc(150 * var(--px));
+        margin-top: 12px;
+        background: url('../assets/lily-bed-short.png') 50% 100% / calc(960 * var(--px)) auto repeat-x;
+        image-rendering: pixelated;
+      }
+      .folio { min-height: calc(1.5em + 42px); padding-block: 16px 26px; text-align: right; }
+
+      @media (min-width: 821px) {
+        .bed-full { --px: 3px; }
+      }
+      @media (min-width: 1200px) {
+        .bed-full { height: calc(200 * var(--px)); background-image: url('../assets/lily-bed-full.png'); }
+      }
+      @media (max-width: 1020px) {
+        .nav { gap: 20px; }
+        .work { margin-left: 8px; }
+      }
+      @media (max-width: 820px) {
+        .crop { display: none; }
+        .head { gap: 18px; padding-block: 12px 8px; }
+        .brand { padding-block: 2px; }
+        .brand :global(svg) { height: 40px; }
+        /* The mark stands alone; the link keeps its label. */
+        .wordmark { display: none; }
+        .nav { display: none; }
+        .work { margin-left: auto; }
+        .menu-nav { display: block; font-weight: 500; }
+        .menu summary { padding-block: 10px; list-style: none; cursor: pointer; }
+        .menu summary::-webkit-details-marker { display: none; }
+        .menu ul {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 100%;
+          padding: 8px var(--edge) 28px;
+          background: var(--color-paper);
+          border-bottom: 1px solid var(--color-ink);
+        }
+        .menu li a {
+          display: block;
+          padding-block: 9px;
+          font-size: 2rem;
+          font-weight: 600;
+          font-stretch: 86%;
+          letter-spacing: -0.02em;
+          line-height: 1.1;
+        }
+        .menu a[aria-current] {
+          text-decoration: underline;
+          text-decoration-thickness: 2px;
+          text-underline-offset: 0.2em;
+        }
+        .links { row-gap: 0; }
+        .links a { display: block; padding-block: 10px; margin-block: 0; }
+        .copyright { width: 100%; margin: 8px 0 0; }
+      }
     </style>
 
   </body>

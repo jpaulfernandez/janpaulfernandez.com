@@ -2,14 +2,28 @@
 // ProseImage.astro — the `img` override for Markdown images in MDX bodies.
 // @astrojs/mdx hands a local `![alt](./x.jpg)` to `components.img` with `src`
 // already imported as ImageMetadata. The default renders one full-size file;
-// this adds a srcset so a phone fetches ~800w instead of 1600w (36.3).
-// Image-only paragraphs get the full 58rem .shell-narrow container (36.1), so
-// `sizes` is the container, not the 38rem text measure.
+// this adds a srcset so a phone fetches ~800w instead of the full file.
+//
+// Photographs (JPEG) in an essay hold the text measure. Diagrams and
+// screenshots (PNG) carry small type, so they are marked `data-wide` and
+// ArticleLayout lets them run on to column 9. On a project page every picture
+// takes the content width, except upright ones (`data-tall`), a phone screen
+// for one.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 type Props = { src: ImageMetadata | string; alt?: string; [key: string]: unknown };
 const { src, alt = '', ...rest } = Astro.props;
+
+const wide = typeof src !== 'string' && src.format === 'png';
+const tall = typeof src !== 'string' && src.height > src.width;
+const sizes = tall
+  ? '(min-width: 640px) 420px, 92vw'
+  : Astro.url.pathname.startsWith('/projects/')
+    ? '(min-width: 1440px) 1328px, 92vw'
+    : wide
+      ? '(min-width: 1440px) 990px, (min-width: 821px) 70vw, 92vw'
+      : '(min-width: 700px) 640px, 92vw';
 ---
 
 {typeof src === 'string' ? (
@@ -18,8 +32,10 @@ const { src, alt = '', ...rest } = Astro.props;
   <Image
     src={src}
     alt={alt}
-    widths={[480, 800, 1200, 1600]}
-    sizes="(min-width: 58rem) 58rem, 100vw"
+    widths={[480, 800, 1200, 1600, 2400]}
+    sizes={sizes}
+    data-wide={wide ? '' : undefined}
+    data-tall={tall ? '' : undefined}
     loading="lazy"
     decoding="async"
     {...rest}

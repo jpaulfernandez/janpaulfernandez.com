@@ -37,8 +37,8 @@ const TOPIC_INTROS: Record<string, string> = {
 
 // T30/A4. The <title> used to be the raw slug — "#ai — Paul Fernandez". A
 // hash-prefixed slug is not a phrase anyone types or an LLM matches against a
-// topical query. The visible h1 keeps the #tag treatment; this is for the
-// title tag, the breadcrumb, and the CollectionPage name.
+// topical query. This is the h1, the title tag, the breadcrumb and the
+// CollectionPage name.
 const TOPIC_NAMES: Record<string, string> = {
   ai: 'AI',
   culture: 'Culture',
@@ -79,49 +79,19 @@ const seoData = [
 <BaseLayout title={`Writing on ${topicName}`} description={description}>
   <JsonLd slot="head" data={seoData} />
 
-  <section class="page-head">
-    <div class="shell">
-      <a href="/thoughts/" class="mono-micro no-underline hover:text-ink-900">
-        ← All thoughts
-      </a>
-      <h1 class="display mt-6">
-        #{topic}
-      </h1>
-      <p class="subtext mt-8 max-w-[var(--measure)]">{intro}</p>
-      <p class="mono-micro mt-6">
-        {posts.length} {posts.length === 1 ? 'post' : 'posts'}
-      </p>
+  <div class="shell">
+    <h1 class="page-title"><span class="ln"><span>{topicName}</span></span></h1>
+    <div class="cols">
+      <p class="who">{intro}</p>
     </div>
-  </section>
-
-  <div class="shell pb-24 md:pb-32">
-    <ul class="rows">
-      {posts.map((post) => {
-        const wordCount = post.body ? post.body.split(/\s+/).filter(Boolean).length : 0;
-        const readingTime = Math.max(1, Math.ceil(wordCount / 200));
-
-        return (
-          <li>
-            <PostListItem
-              title={post.data.title}
-              type={post.data.type}
-              topics={post.data.topics || []}
-              date={post.data.publishedDate}
-              excerpt={post.data.excerpt}
-              url={`/thoughts/${post.id}/`}
-              readingTime={readingTime}
-              stage={post.data.stage}
-              cover={post.data.cover}
-            />
-          </li>
-        );
-      })}
+    <p class="back"><a href="/thoughts/" class="link mk hit">All thoughts</a></p>
+    <ul class="index-list">
+      {posts.map((post) => <PostListItem post={post} />)}
     </ul>
   </div>
 </BaseLayout>
 
 <style>
-  .page-head {
-    padding-block: clamp(8rem, 6rem + 8vw, 12rem) clamp(3rem, 2rem + 4vw, 5rem);
-  }
+  /* Where the Thoughts index has its filters. */
+  .back { margin-top: clamp(28px, 3vw, 44px); padding-block: 0.6rem; }
 </style>

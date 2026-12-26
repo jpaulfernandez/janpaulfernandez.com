@@ -1,5 +1,6 @@
 ---
-// index.astro (Gallery index — one date-sorted library of every photograph)
+// Gallery index: a contact sheet. One strip per set, newest first, of real
+// photographs on ink; frames are numbered within their set.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import JsonLd from '../../components/JsonLd.astro';
@@ -13,20 +14,21 @@ const sets = [...collection].sort((a, b) =>
   a.data.publishedDate < b.data.publishedDate ? 1 : a.data.publishedDate > b.data.publishedDate ? -1 : 0
 );
 
-// Every photo of every set, newest first, cover deduped (src/lib/gallery.ts).
-// Each gets a 1600px viewer source — the originals are ~1.5 MB each.
+// Every photo, cover deduped (src/lib/gallery.ts), split into one strip per
+// set. Each gets a 1600px viewer source: the originals are ~1.5 MB each.
 const library = await Promise.all(
   libraryOrder(collection).map(async (photo) => ({
     ...photo,
     fullSrc: (await getImage({ src: photo.image, width: lightboxWidth(photo.image) })).src,
   }))
 );
+const strips = sets.map((set) => ({ set, photos: library.filter((p) => p.setSlug === set.id) }));
 
 const description =
   'Concert and live-music photography by Paul Fernandez — Wanderland, BINI, HONNE, '
   + 'Daniel Caesar and other nights in Manila. Shot from the pit and the crowd.';
 
-// The library is 95 loose frames; the sets are what a crawler can name and
+// The sheet is 95 frames; the sets are what a crawler can name and
 // link to, so the ItemList indexes the sets rather than every photograph.
 const seoData = [
   collectionPage({
@@ -45,188 +47,143 @@ const seoData = [
 <BaseLayout title="Gallery" description={description} ogImage="/og/gallery.png">
   <JsonLd slot="head" data={seoData} />
 
-  <section class="page-head">
-    <div class="shell">
-      <h1 class="display">Gallery</h1>
-      <p class="lead mt-8">
+  <div class="shell">
+    <h1 class="page-title"><span class="ln"><span>Gallery</span></span></h1>
+    <div class="cols head">
+      <p class="who">
         Concerts, festivals, places — shot from
         wherever I could get.
       </p>
-      <div class="head-row mt-6">
-        <p class="mono-micro">
-          {library.length} photographs · {sets.length} sets
-        </p>
-        {/* Hidden until .js: without the script the grid sits at 6 / 3. */}
-        <div class="density" role="group" aria-label="Photos per row">
-          <button
-            type="button"
-            id="density-out"
-            class="density-btn"
-            aria-label="Zoom out: more photos per row"
-            aria-keyshortcuts="-"
-            title="Zoom out (−)"
-          >−</button>
-          <span id="density-level" class="density-level mono" aria-live="polite"></span>
-          <button
-            type="button"
-            id="density-in"
-            class="density-btn"
-            aria-label="Zoom in: fewer photos per row"
-            aria-keyshortcuts="="
-            title="Zoom in (=)"
-          >+</button>
-        </div>
+      {/* Hidden until .js: without the script the sheet sits at 6 / 3. */}
+      <div class="density" role="group" aria-label="Photos per row">
+        <button type="button" id="density-out" aria-label="Zoom out: more photos per row" aria-keyshortcuts="-">−</button>
+        <button type="button" id="density-in" aria-label="Zoom in: fewer photos per row" aria-keyshortcuts="=">+</button>
+        <span id="density-level" class="sr-only" aria-live="polite"></span>
       </div>
     </div>
-  </section>
 
-  {/* One grid. With JS off every thumbnail is a plain link to its set page;
-      gallery.ts turns the click into the viewer. Square crop is CSS only. */}
-  <div class="shell">
-    <div class="library" id="library">
-      {library.map((photo, index) => {
-        const alt = photo.caption || photo.setTitle;
-        return (
-          <a
-            href={`/gallery/${photo.setSlug}/`}
-            class="photo-trigger"
-            data-src={photo.fullSrc}
-            data-alt={alt}
-            data-caption={photo.caption}
-            data-href={`/gallery/${photo.setSlug}/`}
-            data-href-label={`${photo.setTitle} →`}
-            aria-label={`View larger: ${alt}`}
-          >
-            <Image
-              src={photo.image}
-              alt={alt}
-              width={720}
-              widths={[160, 320, 480, 720]}
-              sizes="(min-width: 48rem) 17vw, 34vw"
-              class="library-img"
-              decoding="async"
-              loading={index < 12 ? 'eager' : 'lazy'}
-            />
-          </a>
-        );
-      })}
+    {/* With JS off every frame is a plain link to its set; gallery.ts turns
+        the click into the viewer. */}
+    <div id="library">
+      {strips.map(({ set, photos }, s) => (
+        <section class="strip" aria-labelledby={`set-${set.id}`}>
+          <div class="cols">
+            <h2 id={`set-${set.id}`}><a href={`/gallery/${set.id}/`}><span class="mk">{set.data.title}</span></a></h2>
+            {set.data.description && <p class="who">{set.data.description}</p>}
+          </div>
+          <ul class="frames">
+            {photos.map((photo, i) => {
+              const alt = photo.caption || photo.setTitle;
+              const no = String(i + 1).padStart(2, '0');
+              return (
+                <li>
+                  <a
+                    href={`/gallery/${set.id}/`}
+                    class="photo-trigger"
+                    data-src={photo.fullSrc}
+                    data-alt={alt}
+                    data-caption={photo.caption}
+                    data-no={no}
+                    data-href={`/gallery/${set.id}/`}
+                    data-href-label={set.data.title}
+                    aria-label={`View larger: ${alt}`}
+                  >
+                    <Image
+                      src={photo.image}
+                      alt={alt}
+                      width={720}
+                      widths={[160, 320, 480, 720]}
+                      sizes="(min-width: 48rem) 17vw, 34vw"
+                      class={photo.image.height > photo.image.width ? 'tall' : undefined}
+                      decoding="async"
+                      loading={s === 0 && i < 6 ? 'eager' : 'lazy'}
+                    />
+                  </a>
+                  <span class="no" aria-hidden="true">{no}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
-  </div>
-
-  {/* The sets still exist as their own pages — reachable from here and from
-      the viewer, without grouping the library itself. */}
-  <div class="shell pb-24 md:pb-32">
-    {sets.length > 0 && (
-      <section class="section-tight" aria-labelledby="sets-heading">
-        <h2 id="sets-heading" class="kicker">Sets</h2>
-        <ul class="rows mt-8">
-          {sets.map((set) => (
-            <li>
-              <a href={`/gallery/${set.id}/`} class="row-link">
-                <span class="min-w-0">
-                  <span class="row-title block">{set.data.title}</span>
-                  <span class="block mt-2 subtext max-w-[60ch]">
-                    {set.data.description}
-                  </span>
-                </span>
-                <span class="row-meta">{set.data.publishedDate.slice(0, 4)} ↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
   </div>
 
   <Lightbox />
 </BaseLayout>
 
 <script>
-  import { initViewer, initDensity } from '../../scripts/gallery';
-  initViewer();
-  initDensity(document.getElementById('library'));
+  import { initViewer, initDensity, initLoupe } from '../../scripts/gallery';
+  document.addEventListener('astro:page-load', () => {
+    const sheet = document.getElementById('library');
+    if (!sheet) return;
+    const leave = new AbortController();
+    document.addEventListener('astro:before-swap', () => leave.abort(), { once: true });
+    initViewer();
+    initDensity(sheet, leave.signal);
+    initLoupe(sheet, leave.signal);
+  });
 </script>
 
 <style>
-  .page-head {
-    padding-block: clamp(8rem, 6rem + 8vw, 12rem) clamp(2rem, 1.5rem + 2vw, 3rem);
-  }
+  .head { align-items: end; }
 
-  /* Counter left, density control (35.4) right, one row. */
-  .head-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  /* The density control: real buttons, hairline, no fill. Absent with JS
-   * off (the .js contract), so a no-JS visitor never sees dead controls. */
-  .density { display: none; }
-  :global(.js) .density {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .density-btn {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: 1.125rem;
+  /* Two plain signs, absent with JS off (the .js contract). */
+  .density { display: none; grid-column: 11 / 13; justify-content: flex-end; margin-right: -14px; }
+  :global(.js) .density { display: flex; }
+  .density button {
+    width: 44px;
+    height: 44px;
+    font-size: 1.75rem;
     line-height: 1;
-    color: var(--color-ink-900);
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
+    outline-offset: -4px;
   }
-  .density-btn:hover { border-color: var(--color-ink-400); }
-  .density-btn:disabled {
-    color: var(--color-ink-400);
-    border-color: var(--line);
-    cursor: default;
-  }
-  .density-level {
-    min-width: 7.5em;
-    text-align: center;
-  }
+  .density button:disabled { color: var(--color-fatigue-200); cursor: default; }
 
-  /* The library. `--cols` is the only thing gallery.ts changes. touch-action
-   * hands two-finger gestures over the grid to the density pinch; page zoom
-   * stays available everywhere else and the viewer has its own zoom. */
-  .library {
-    --cols: 3;
+  .strip { margin-top: clamp(64px, 7vw, 104px); }
+  .strip:first-child { margin-top: clamp(40px, 4.4vw, 64px); }
+  .strip > .cols { align-items: baseline; margin-bottom: clamp(20px, 2.2vw, 32px); }
+  h2 { grid-column: 1 / 6; }
+  .strip .who { grid-column: 7 / 13; max-width: 46ch; }
+
+  /* The sheet. `--cols` is the only thing the density control changes; every
+   * frame is the same 4:3 gate, and an upright one stands inside it on ink.
+   * touch-action hands two-finger gestures over the sheet to the pinch. */
+  #library { --cols: 3; touch-action: pan-x pan-y; }
+  .frames {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: 2px;
-    touch-action: pan-x pan-y;
+    gap: 0 4px;
+    padding: 8px 8px 4px;
+    background: var(--color-ink);
   }
-  @media (min-width: 48rem) {
-    .library { --cols: 6; }
-  }
-
   .photo-trigger {
-    display: block;
-    background: var(--color-paper-100);
+    display: flex;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
     cursor: zoom-in;
   }
-  .photo-trigger:focus-visible {
-    outline: 2px solid var(--color-red-700);
-    outline-offset: 2px;
-    border-radius: 0;
-    position: relative;
-    z-index: 1;
+  .photo-trigger:focus-visible { outline-color: var(--color-paper); outline-offset: 0; position: relative; }
+  .photo-trigger img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-trigger .tall { width: auto; aspect-ratio: 3 / 4; }
+  .no {
+    display: block;
+    padding: 3px 0 7px 2px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--color-paper);
   }
 
-  .library-img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
+  @media (min-width: 48rem) {
+    #library { --cols: 6; }
+  }
+  @media (max-width: 820px) {
+    .head .who { grid-column: 1 / -1; }
+    .density { grid-column: 1 / -1; margin: 8px 0 -20px; }
+    h2, .strip .who { grid-column: 1 / -1; }
+    .strip .who { margin-top: 10px; }
+    /* Edge to edge on a phone. */
+    .frames { margin-inline: calc(var(--edge) * -1); padding-inline: 4px; gap: 0 3px; }
   }
 </style>

@@ -1,8 +1,7 @@
 ---
-// work-with-me.astro — rebuild-plan §5.5, task 32.4. Four sections: head,
-// three ways in, the program (the page's one .panel-tint), enquire + FAQ.
-// Zero client JS (README rule 7): the rows link to #enquire and the select is
-// not preset (README departure 3).
+// work-with-me.astro: intro, three ways in, the program, the enquiry form,
+// questions. Set like a programme sheet (`.part` in global.css). No page
+// script: the rows link to #enquire and the select is not preset.
 import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import JsonLd from '../components/JsonLd.astro';
@@ -69,100 +68,83 @@ const seoData = [
   <JsonLd data={seoData} slot="head" />
 
   <div class="shell">
-    {/* Head — opens the page; no rule. */}
-    <section class="section">
-      <h1 class="display">Work with me</h1>
-      <div class="prose intro mt-10">
-        <Intro />
+    <h1 class="page-title"><span class="ln"><span>Work with me</span></span></h1>
+    <div class="cols intro">
+      <Intro />
+    </div>
+
+    <section class="part cols" aria-labelledby="ways-heading">
+      <h2 id="ways-heading" class="sec-title">Three ways in</h2>
+      <div class="part-body">
+        <ul class="rows">
+          {modes.map((mode) => (
+            <li id={mode.anchor} class="mode">
+              <h3>{mode.name}</h3>
+              <div>
+                <p>{mode.line}</p>
+                <dl>
+                  <div>
+                    <dt class="mono">Who it's for</dt>
+                    <dd class="subtext">{mode.whoFor}</dd>
+                  </div>
+                  <div>
+                    <dt class="mono">How it runs</dt>
+                    <dd class="subtext">{mode.runsAs}</dd>
+                  </div>
+                  <div>
+                    <dt class="mono">Price</dt>
+                    <dd class="subtext">{mode.priceSignal}</dd>
+                  </div>
+                </dl>
+                <p class="mt-5">
+                  <a href="#enquire" class="link mk hit">
+                    Enquire about this<span class="sr-only">: {mode.name}</span>
+                  </a>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="subtext one-on-one">I also do 1-on-1 sessions — ask.</p>
       </div>
     </section>
 
-    {/* Three ways in — ruled rows, not cards. */}
-    <section class="section section-ruled" aria-labelledby="ways-heading">
-      <h2 id="ways-heading" class="kicker">Three ways in</h2>
-      <ul class="rows mt-8">
-        {modes.map((mode) => (
-          <li id={mode.anchor} class="mode">
-            <div>
-              <h3 class="m-0">{mode.name}</h3>
-              <p class="subtext mt-4 mb-0 max-w-[40ch]">{mode.line}</p>
-            </div>
-            <div>
-              <dl class="facts">
-                <div>
-                  <dt class="mono-micro">Who it's for</dt>
-                  <dd>{mode.whoFor}</dd>
-                </div>
-                <div>
-                  <dt class="mono-micro">How it runs</dt>
-                  <dd>{mode.runsAs}</dd>
-                </div>
-                <div>
-                  <dt class="mono-micro">Price</dt>
-                  <dd>{mode.priceSignal}</dd>
-                </div>
-              </dl>
-              <a href="#enquire" class="link-arrow mt-6">
-                Enquire about this<span class="sr-only">: {mode.name}</span>
-              </a>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p class="subtext mt-8 mb-0">I also do 1-on-1 sessions — ask.</p>
-    </section>
-
-    {/* The program — the page's only tinted block. */}
-    <section class="section section-ruled" aria-labelledby="program-heading">
-      <h2 id="program-heading" class="kicker">The program</h2>
-      <div class="panel-tint program mt-8">
-        <h3 class="program-name m-0">AI-Resilient Organisation</h3>
-        <p class="subtext mt-4 mb-0 max-w-[60ch]">{program.headline} {program.sub}</p>
-
-        <div class="mt-10">
-          <ProgramSteps steps={program.steps} />
-        </div>
-
-        <div class="mt-12">
-          <TierTable
-            id="wwm-tiers"
-            tiers={tiers}
-            caption="The five tiers of the AI-Resilient Organisation program"
-          />
-        </div>
-
-        <a href={PROGRAM_URL} class="link-arrow mt-8">See the program</a>
+    <section class="part cols" aria-labelledby="program-heading">
+      <h2 id="program-heading" class="sec-title">The program</h2>
+      <div class="part-body program">
+        <h3 class="statement-sm">AI-Resilient Organisation</h3>
+        <p class="subtext sub">{program.headline} {program.sub}</p>
+        <ProgramSteps steps={program.steps} />
+        <TierTable tiers={tiers} caption="The five tiers of the AI-Resilient Organisation program" />
+        <p><a href={PROGRAM_URL} class="link mk hit">See the program</a></p>
       </div>
     </section>
 
-    {/* Enquire — the header's "Book a scoping call" lands here. */}
-    <section id="enquire" class="section section-ruled" aria-labelledby="enquire-heading">
-      <h2 id="enquire-heading" class="kicker">Enquire</h2>
+    <section id="enquire" class="part cols" aria-labelledby="enquire-heading">
+      <h2 id="enquire-heading" class="sec-title">Enquire</h2>
 
-      <div class="enquire mt-10">
-        <div>
-          <p class="statement-sm max-w-[16ch]">Tell me what you're working on.</p>
-          <p class="subtext mt-6 mb-0">
+      <div class="part-body">
+        <div class="tell">
+          <p class="statement-sm">Tell me what you're working on.</p>
+          <p class="subtext mt-5">
             Or email me:
             <a href="mailto:jpaul.fernandez18@gmail.com" class="link">jpaul.fernandez18@gmail.com</a>
           </p>
+        </div>
 
-          <h3 class="kicker mt-12">What happens next</h3>
-          <ol class="next mt-4">
+        <div class="next">
+          <h3>What happens next</h3>
+          <ol>
             {steps.map((s, i) => (
               <li>
-                <span class="mono-micro" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span>{s}</span>
+                <span class="mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="subtext">{s}</span>
               </li>
             ))}
           </ol>
         </div>
 
-        <form
-          action="https://api.web3forms.com/submit"
-          method="POST"
-          class="panel form"
-        >
+        <form action="https://api.web3forms.com/submit" method="POST" class="form">
           <input type="hidden" name="access_key" value="3adf4959-3a04-4fc5-a990-e1159605181f" />
           <input type="hidden" name="redirect" value="https://www.janpaulfernandez.com/thanks/" />
           <input type="hidden" name="subject" value="New Contact Form Submission from janpaulfernandez.com" />
@@ -199,64 +181,60 @@ const seoData = [
           <button type="submit" class="btn btn-primary self-start">Send it</button>
         </form>
       </div>
+    </section>
 
-      <h3 class="kicker mt-24" id="faq-heading">Questions</h3>
-      <div class="faq-list mt-4">
-        {faq.map((item) => (
-          <details class="faq">
-            <summary>
-              <span>{item.q}</span>
-              <span class="faq-mark" aria-hidden="true">+</span>
-            </summary>
-            <p>{item.a}</p>
-          </details>
-        ))}
+    <section class="part cols" aria-labelledby="faq-heading">
+      <h2 class="sec-title" id="faq-heading">Questions</h2>
+      <div class="part-body">
+        <div class="faqs">
+          {faq.map((item) => (
+            <details class="faq">
+              <summary>
+                <span>{item.q}</span>
+                <span class="faq-mark" aria-hidden="true">+</span>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   </div>
 </BaseLayout>
 
 <style>
-  .intro { color: var(--color-ink-600); }
-
-  /* Mode rows: name and line left, the facts right; one hairline between. */
-  .mode {
-    display: grid;
-    gap: 1.5rem 3rem;
-    padding-block: var(--space-l);
-  }
-  .facts { display: grid; gap: 1rem; }
-  .facts dd { margin: 0.25rem 0 0; color: var(--color-ink-600); max-width: 52ch; }
-
-  .program-name {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-size: var(--text-h2);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+  /* The first paragraph is the intro; what he won't do sits beside it. */
+  .intro { row-gap: 1.25em; align-items: baseline; }
+  .intro > :global(*) { grid-column: 7 / 13; max-width: 60ch; color: var(--color-ink-600); }
+  .intro > :global(:first-child) {
+    grid-column: 1 / 6;
+    font-size: var(--text-lead);
+    line-height: 1.32;
+    letter-spacing: -0.008em;
+    color: var(--color-ink);
+    text-wrap: pretty;
   }
 
-  .enquire { display: grid; gap: 3rem 4rem; }
-  .form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    padding: var(--space-m);
-  }
+  .mode:not(:first-child) { padding-top: 32px; }
+  .mode:not(:last-child) { padding-bottom: 36px; }
+  .mode h3 { font-size: 1.75rem; font-stretch: 88%; letter-spacing: -0.02em; line-height: 1.1; }
+  dl { margin-top: 18px; }
+  dl > div { display: grid; grid-template-columns: 7.5rem 1fr; column-gap: 24px; align-items: baseline; }
+  dl > div + div { margin-top: 8px; }
+  .one-on-one { padding-top: 22px; border-top: 1px solid var(--line); margin-top: 36px; }
 
-  .next { list-style: none; padding: 0; }
-  .next li {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    align-items: baseline;
-    padding-block: 0.75rem;
-    border-bottom: 1px solid var(--line);
-  }
+  .program .sub { max-width: 60ch; margin-block: 20px 44px; }
+  .program :global(.tiers) { margin-block: 64px 28px; }
 
-  .faq-list { max-width: 48rem; }
+  /* Form on six columns, what happens next beside it. */
+  .tell, .next { margin-bottom: 44px; }
+  .form { grid-column: 1 / 7; grid-row: 2; display: flex; flex-direction: column; gap: 28px; }
+  .next { grid-column: 7 / 10; grid-row: 2; }
+  .next h3 { font-size: var(--text-body); line-height: 1.5; }
+  .next li { display: grid; grid-template-columns: 2rem 1fr; align-items: baseline; margin-top: 10px; }
 
-  @media (min-width: 64rem) {
-    .mode { grid-template-columns: 1fr 1.2fr; }
-    .enquire { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  @media (max-width: 820px) {
+    .intro > :global(*), .intro > :global(:first-child), .form, .next { grid-column: 1 / -1; grid-row: auto; }
+    dl > div { grid-template-columns: 1fr; }
   }
 </style>

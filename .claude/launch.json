@@ -10,6 +10,16 @@
       ],
       "port": 4321,
       "autoPort": true
+    },
+    {
+      "name": "v4-mockups",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4400"
+      ],
+      "port": 4400
     }
   ]
 }

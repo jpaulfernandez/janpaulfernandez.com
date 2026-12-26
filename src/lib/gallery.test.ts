@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { libraryOrder, lightboxWidth } from './gallery';
+import { libraryOrder, lightboxWidth, setSequence } from './gallery';
 
 describe('lightboxWidth', () => {
   it('caps a landscape image at the long edge', () => {
@@ -99,5 +99,41 @@ describe('libraryOrder', () => {
   it('returns [] for no sets, and nothing for a set with no photos', () => {
     expect(libraryOrder([])).toEqual([]);
     expect(libraryOrder([set('a', '2024-01-01', [])])).toEqual([]);
+  });
+});
+
+describe('setSequence', () => {
+  const L = { width: 4, height: 3 };
+  const P = { width: 3, height: 4 };
+  const run = (...images: (typeof L)[]) =>
+    setSequence(images).map((r) => `${r.kind} ${r.photos.join(',')}`);
+
+  it('repeats full, pair, right, left', () => {
+    expect(run(L, L, L, L, L, L, L, L)).toEqual([
+      'full 0', 'pair 1,2', 'right 3', 'left 4', 'full 5', 'pair 6,7',
+    ]);
+  });
+
+  it('gives a portrait frame half the width and keeps the slot for the next one', () => {
+    expect(run(L, L, L, P, L, L)).toEqual(['full 0', 'pair 1,2', 'half 3', 'right 4', 'left 5']);
+  });
+
+  it('puts two portraits in a row side by side', () => {
+    expect(run(P, P, L)).toEqual(['pair 0,1', 'full 2']);
+  });
+
+  it('takes a portrait into a pair as it comes', () => {
+    expect(run(L, L, P, L)).toEqual(['full 0', 'pair 1,2', 'right 3']);
+  });
+
+  it('never leaves half a pair at the end', () => {
+    expect(run(L, L)).toEqual(['full 0', 'left 1']);
+    expect(run(L, P)).toEqual(['full 0', 'half 1']);
+  });
+
+  it('places every photo once, in order', () => {
+    const images = Array.from({ length: 50 }, (_, i) => (i % 9 === 7 ? P : L));
+    expect(setSequence(images).flatMap((r) => r.photos)).toEqual(images.map((_, i) => i));
+    expect(setSequence([])).toEqual([]);
   });
 });

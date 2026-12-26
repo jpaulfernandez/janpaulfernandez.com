@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   getProjects,
-  groupProjectsByYear,
   projectsByKind,
   hasPage,
   relatedProjects,
   recentProjects,
   sortProjects,
+  splitByPicture,
   PROJECT_KINDS,
   KIND_LABEL,
   KIND_NOUN,
@@ -106,25 +106,6 @@ describe('getProjects', () => {
   });
 });
 
-describe('groupProjectsByYear', () => {
-  it('groups by year, newest first, preserving input order inside a group', () => {
-    const groups = groupProjectsByYear([
-      entry({ id: 'a', year: '2026' }),
-      entry({ id: 'c', year: '2026' }),
-      entry({ id: 'b', year: '2024' }),
-    ]);
-    expect(groups).toHaveLength(2);
-    expect(groups[0].year).toBe('2026');
-    expect(ids(groups[0].items)).toEqual(['a', 'c']);
-    expect(groups[1].year).toBe('2024');
-    expect(ids(groups[1].items)).toEqual(['b']);
-  });
-
-  it('returns [] for no projects', () => {
-    expect(groupProjectsByYear([])).toEqual([]);
-  });
-});
-
 describe('projectsByKind', () => {
   it('returns only that kind, preserving order', () => {
     const all = [
@@ -187,5 +168,32 @@ describe('recentProjects', () => {
   it('with no featured entries is just the newest n', () => {
     const all = [entry({ id: 'a', year: '2022' }), entry({ id: 'b', year: '2026' }), entry({ id: 'c', year: '2024' })];
     expect(ids(recentProjects(all, 2))).toEqual(['b', 'c']);
+  });
+});
+
+describe('splitByPicture', () => {
+  const cover = { src: 'cover.webp' };
+  const withCover = (id: string) => {
+    const p = entry({ id });
+    (p.data as { cover?: unknown }).cover = cover;
+    return p;
+  };
+
+  it('shows a cover under the project title, and leaves the rest to the ledger', () => {
+    const { pictures, ledger } = splitByPicture([withCover('a'), entry({ id: 'b' })]);
+    expect(pictures).toEqual([{ project: expect.objectContaining({ id: 'a' }), image: cover, alt: 'a' }]);
+    expect(ids(ledger)).toEqual(['b']);
+  });
+
+  it('stands the Design stage in for Oddhalls until it has a cover', () => {
+    const { pictures } = splitByPicture([entry({ id: 'oddhalls' })]);
+    expect(pictures[0].alt).toMatch(/^The Oddhalls Design stage/);
+    expect(splitByPicture([withCover('oddhalls')]).pictures[0].image).toBe(cover);
+  });
+
+  it('keeps the order it was given', () => {
+    const { pictures, ledger } = splitByPicture([entry({ id: 'x' }), withCover('a'), entry({ id: 'y' }), withCover('b')]);
+    expect(pictures.map((x) => x.project.id)).toEqual(['a', 'b']);
+    expect(ids(ledger)).toEqual(['x', 'y']);
   });
 });

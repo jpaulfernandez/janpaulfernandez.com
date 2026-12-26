@@ -1,17 +1,18 @@
 /**
- * gallery.ts — the only gallery client code (Phase 35, ≤ 6 KB gzip).
+ * gallery.ts: the gallery's own client code.
  *
- *   initDensity(grid)  /gallery/ only: photos per row via the − / + buttons,
- *                      `-` / `=` keys, ⌘/Ctrl + wheel and a two-finger pinch.
- *                      It writes one custom property (`--cols`) and each
- *                      thumbnail's `sizes`; everything else is CSS.
- *   initViewer()       both gallery pages: binds every `a.photo-trigger` to
- *                      the <dialog id="photo-modal"> in Lightbox.astro (that
- *                      file documents the data-* contract). Swipe / arrows,
- *                      pinch-zoom 1–4×, double-tap 2×, pan when zoomed.
+ *   initDensity(sheet)  /gallery/ only: photos per row via the − / + buttons,
+ *                       `-` / `=` keys, ⌘/Ctrl + wheel and a two-finger pinch.
+ *                       It writes one custom property (`--cols`) and each
+ *                       thumbnail's `sizes`; everything else is CSS.
+ *   initLoupe(sheet)    /gallery/ only: a 2x magnifier under a fine pointer.
+ *   initViewer()        both gallery pages: binds every `a.photo-trigger` to
+ *                       the <dialog id="photo-modal"> in Lightbox.astro (that
+ *                       file documents the data-* contract). Swipe / arrows,
+ *                       pinch-zoom 1–4×, double-tap 2×, pan when zoomed.
  *
- * Pages import what they need, so the set pages ship the viewer only. Nothing
- * animates, so prefers-reduced-motion has nothing to switch off.
+ * Pages call these on `astro:page-load`, which fires again after every
+ * client-side navigation.
  */
 
 type Point = { x: number; y: number };
@@ -25,8 +26,9 @@ const pointsOf = (m: Map<number, Point>) => [...m.values()];
 const LEVELS = { phone: [3, 5, 7], wide: [4, 6, 8, 12] };
 const KEY = 'gallery-cols';
 
-export function initDensity(grid: HTMLElement | null) {
-  if (!grid) return;
+/** `leave` aborts when the visitor leaves the page: some listeners sit on
+ * objects that outlive it. */
+export function initDensity(grid: HTMLElement, leave: AbortSignal) {
   const wide = matchMedia('(min-width: 48rem)');
   const out = document.getElementById('density-out') as HTMLButtonElement;
   const inn = document.getElementById('density-in') as HTMLButtonElement;
@@ -65,7 +67,7 @@ export function initDensity(grid: HTMLElement | null) {
 
   out.addEventListener('click', () => step(1));
   inn.addEventListener('click', () => step(-1));
-  wide.addEventListener('change', resolve);
+  wide.addEventListener('change', resolve, { signal: leave });
 
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
@@ -73,7 +75,7 @@ export function initDensity(grid: HTMLElement | null) {
     if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     if (e.key === '-') step(1);
     else if (e.key === '=' || e.key === '+') step(-1);
-  });
+  }, { signal: leave });
 
   // ⌘/Ctrl + wheel, which is also what a desktop trackpad pinch sends. One
   // flick is one step; a plain wheel scrolls the page as usual.
@@ -134,18 +136,81 @@ export function initDensity(grid: HTMLElement | null) {
   resolve();
 }
 
+/* ------------------------------------------------------------------ loupe */
+
+/**
+ * A 2x circle over the contact sheet, drawn from the thumbnails already on the
+ * page, neighbours and gutters included. It ignores the pointer itself, so a
+ * click still opens the frame underneath.
+ */
+export function initLoupe(sheet: HTMLElement, leave: AbortSignal) {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const SIZE = 184;
+  const ZOOM = 2;
+  const glass = document.createElement('canvas');
+  const c = glass.getContext('2d')!;
+  glass.className = 'loupe';
+  glass.setAttribute('aria-hidden', 'true');
+  Object.assign(glass.style, {
+    position: 'fixed', left: '0', top: '0', width: `${SIZE}px`, height: `${SIZE}px`, zIndex: '40',
+    borderRadius: '50%', border: '2px solid #fff', pointerEvents: 'none', visibility: 'hidden',
+  });
+  document.body.append(glass);
+
+  let at: Point | null = null;
+  let raf = 0;
+  const hide = () => {
+    at = null;
+    glass.style.visibility = 'hidden';
+  };
+  const draw = () => {
+    raf = 0;
+    if (!at) return;
+    const frames = document.elementFromPoint(at.x, at.y)?.closest('.frames');
+    if (!frames) return hide();
+    const k = devicePixelRatio;
+    const inner = SIZE - 4;
+    const r = inner / 2 / ZOOM; // what the glass covers, in page pixels
+    if (glass.width !== Math.round(inner * k)) glass.width = glass.height = Math.round(inner * k);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = '#050517';
+    c.fillRect(0, 0, glass.width, glass.height);
+    c.setTransform(ZOOM * k, 0, 0, ZOOM * k, (r - at.x) * ZOOM * k, (r - at.y) * ZOOM * k);
+    c.imageSmoothingQuality = 'high';
+    for (const img of frames.querySelectorAll('img')) {
+      const b = img.getBoundingClientRect();
+      if (b.right < at.x - r || b.left > at.x + r || b.bottom < at.y - r || b.top > at.y + r) continue;
+      if (img.complete && img.naturalWidth) c.drawImage(img, b.left, b.top, b.width, b.height);
+    }
+    glass.style.transform = `translate(${at.x - SIZE / 2}px, ${at.y - SIZE / 2}px)`;
+    glass.style.visibility = 'visible';
+  };
+  const queue = () => { raf ||= requestAnimationFrame(draw); };
+
+  sheet.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    at = { x: e.clientX, y: e.clientY };
+    queue();
+  });
+  sheet.addEventListener('pointerleave', hide);
+  sheet.addEventListener('click', hide); // the viewer is opening
+  addEventListener('scroll', queue, { signal: leave, passive: true });
+}
+
 /* ----------------------------------------------------------------- viewer */
 
 export function initViewer() {
   const dialog = document.getElementById('photo-modal') as HTMLDialogElement | null;
-  if (!dialog) return;
+  // Both gallery pages' scripts stay loaded once visited; bind a page once.
+  if (!dialog || dialog.dataset.bound) return;
+  dialog.dataset.bound = '';
   const $ = (id: string) => document.getElementById(id)!;
   const img = $('modal-img') as HTMLImageElement;
   const caption = $('modal-caption');
   const link = $('modal-link') as HTMLAnchorElement;
-  const counter = $('modal-counter');
+  const no = $('modal-no');
   const close = $('modal-close');
-  const stage = dialog.querySelector<HTMLElement>('.lightbox-image-wrap')!;
+  const stage = dialog.querySelector<HTMLElement>('.stage')!;
   const triggers = [...document.querySelectorAll<HTMLAnchorElement>('.photo-trigger')];
   let current = 0;
 
@@ -181,7 +246,7 @@ export function initViewer() {
   const show = (i: number) => {
     const n = triggers.length;
     current = (i + n) % n;
-    const { src = '', alt = '', caption: text = '', href = '', hrefLabel = '' } =
+    const { src = '', alt = '', caption: text = '', no: frame = '', href = '', hrefLabel = '' } =
       triggers[current].dataset;
     s = 1;
     tx = ty = 0;
@@ -194,12 +259,19 @@ export function initViewer() {
       link.href = href;
       link.textContent = `from ${hrefLabel}`;
     }
-    counter.textContent = `${current + 1} / ${n}`;
+    no.textContent = frame;
     for (const j of [current + 1, current - 1]) {
       const next = triggers[(j + n) % n].dataset.src;
       if (next) new Image().src = next;
     }
   };
+
+  // A quick fade as each frame lands. It carries no meaning, so not under
+  // reduced motion.
+  img.addEventListener('load', () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    img.animate({ opacity: [0, 1] }, 120);
+  });
 
   triggers.forEach((t, i) =>
     t.addEventListener('click', (e) => {
@@ -300,7 +372,7 @@ export function initViewer() {
   // end of a swipe, pan, pinch or double-tap.
   dialog.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    if (!gesture && (t === dialog || t === stage || t.classList.contains('lightbox-inner'))) {
+    if (!gesture && (t === dialog || t === stage)) {
       dialog.close();
     }
     gesture = false;

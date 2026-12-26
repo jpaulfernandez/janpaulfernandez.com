@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thoughts, Paul Fernandez</title>
+<script>
+/* before first paint: scripts are on; arrive covered after a forward click; set the title once per session */
+(function(d){d.classList.add('js');try{var s=sessionStorage,n=(performance.getEntriesByType('navigation')[0]||{}).type,k='seen:'+location.pathname;
+if(s.getItem('wipe')){s.removeItem('wipe');if(n!=='back_forward')d.classList.add('wiping')}
+if(!s.getItem(k)&&n!=='back_forward'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('settype');
+s.setItem(k,1)}catch(e){}
+/* if proof.js never arrives, fall back to the no-script page */
+setTimeout(function(){d.classList.remove('settype','wiping');if(!window.PROOF)d.classList.remove('js')},2500)})(document.documentElement)
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="proof.css">
+<link rel="prefetch" href="index.html">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script defer src="proof.js"></script>
+</head>
+<body>
+<div class="cover" aria-hidden="true"></div>
+<i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+<header class="head wrap">
+  <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><span>Paul Fernandez</span></a>
+  <nav class="nav" aria-label="Main"><a class=mk href="#">Projects</a><a class=mk href="thoughts.html" aria-current="page">Thoughts</a><a class=mk href="#">Gallery</a><a class=mk href="#">About</a><a class=mk href="#">Now</a></nav>
+  <a class="work" href="#">Work with me</a>
+  <details class="menu"><summary>Menu</summary><ul><li><a href="#">Projects</a></li><li><a href="thoughts.html" aria-current="page">Thoughts</a></li><li><a href="#">Gallery</a></li><li><a href="#">About</a></li><li><a href="#">Now</a></li></ul></details>
+</header>
+<main>
+<div class="wrap">
+  <h1 class="title"><span class="ln"><span>Thoughts</span></span></h1>
+<ul class="toc index">
+  <li><a href="#"><span class="t"><span class="mk">A quick map on Large Language Models, and my personal experience with them</span></span><time class="mono" datetime="2026-09-20">Sep 20, 2026</time></a></li>
+  <li><a href="#" data-cover="morty"><span class="t"><span class="mk">Morty Without the Crystal</span></span><time class="mono" datetime="2026-09-06">Sep 6, 2026</time></a></li>
+  <li><a href="#" data-cover="rain"><span class="t"><span class="mk">If AI Takes All the Jobs, What Do We Actually Do?</span></span><time class="mono" datetime="2026-09-04">Sep 4, 2026</time></a></li>
+  <li><a href="#"><span class="t"><span class="mk">What Is a Token, Anyway? A Personal Review of AI Models</span></span><time class="mono" datetime="2026-08-31">Aug 31, 2026</time></a></li>
+  <li><a href="#"><span class="t"><span class="mk">Day 1 of Building Our Capstone Product</span></span><time class="mono" datetime="2026-08-14">Aug 14, 2026</time></a></li>
+  <li><a href="#"><span class="t"><span class="mk">Jack and the Snack Culture</span></span><time class="mono" datetime="2026-07-23">Jul 23, 2026</time></a></li>
+</ul>
+</div>
+<div class="follow" aria-hidden="true">
+  <div class="dev" data-dev="whole" data-key="morty" data-gamma=".8"><img src="img/morty.webp" alt="" width="840" height="560"></div>
+  <div class="dev" data-dev="whole" data-key="rain" data-gamma=".62"><img src="img/rain.webp" alt="" width="840" height="560"></div>
+</div>
+</main>
+<footer class="foot">
+  <ul class="links wrap">
+    <!-- mailto address left out of the mockup; add it here and in .mail -->
+    <li><a class="mk" href="#">Email</a></li>
+    <li><a class="mk" href="https://www.linkedin.com/in/jpaulfernandez/">LinkedIn</a></li>
+    <li><a class="mk" href="https://www.instagram.com/goofffball/">Instagram</a></li>
+    <li><a class="mk" href="#">RSS</a></li>
+    <li><a class="mk" href="#">Sitemap</a></li>
+    <li><a class="mk" href="#">Colophon</a></li>
+    <li><a class="mk" href="#">llms.txt</a></li>
+    <li class="c">© 2026 Paul Fernandez</li>
+  </ul>
+  <div class="bed" aria-hidden="true"></div>
+  <p class="folio wrap mono">04</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+---
+// A project row without a picture: year, title, one line. Goes in a
+// `<ul class="led">`. A row with nowhere to go is not a link. The Projects
+// index also shows the kind, because there it is a filter.
+import { hasPage, KIND_NOUN, type ProjectEntry } from '../lib/projects';
+
+interface Props {
+  project: ProjectEntry;
+  showKind?: boolean;
+  /** h2 where the list sits directly under the page h1. */
+  heading?: 'h2' | 'h3';
+}
+
+const { project, showKind = false, heading: Heading = 'h3' } = Astro.props;
+const p = project.data;
+const href = hasPage(project) ? `/projects/${project.id}/` : p.link;
+---
+
+<li data-kind={p.kind}>
+  <div class:list={['cols row', { 'has-kind': showKind }]}>
+    <p class="mono y">{p.year}</p>
+    <Heading class="t">{href ? <a href={href} class="stretch"><span class="mk">{p.title}</span></a> : p.title}</Heading>
+    <p class="subtext">{p.summary}</p>
+    {showKind && <p class="mono kind">{KIND_NOUN[p.kind]}</p>}
+  </div>
+</li>

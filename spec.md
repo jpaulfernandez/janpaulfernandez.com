@@ -1,8 +1,8 @@
 # janpaulfernandez.com — spec (v3)
 
-**Owner:** Jan Paul Fernandez · **Built:** October 2026 · **Decisions and rationale:** [rebuild-plan.md](rebuild-plan.md) · **Build record:** [docs/rebuild/](docs/rebuild/README.md)
+**Owner:** Jan Paul Fernandez · **Built:** October 2026, redesigned December 2026 (v4, "Proof") · **Decisions and rationale:** [rebuild-plan.md](rebuild-plan.md) · **Design:** [docs/v4/brandbook.md](docs/v4/brandbook.md) · **Build record:** [docs/rebuild/](docs/rebuild/README.md)
 
-This file says what the site is and what must stay true. It does not restate decisions: palette, type, page layouts, the offer and the gallery behaviour live in `rebuild-plan.md` (§3, §5) and are the reference when this file is silent. The v1 spec (July 2026) is in git history at tag `v2-final`.
+This file says what the site is and what must stay true. It does not restate decisions: content, IA and the offer live in `rebuild-plan.md` (§4, §5); colour, type, image treatment, page layouts and motion live in `docs/v4/brandbook.md`, which replaced `rebuild-plan.md` §3 in December 2026, with the calls made for Paul in `docs/v4/decisions.md`. Those are the reference when this file is silent. The v1 spec (July 2026) is in git history at tag `v2-final`.
 
 ## 1. Purpose
 
@@ -22,7 +22,8 @@ Seven pages: Home, About, Now, Projects, Work with me, Thoughts, Gallery. The fu
 |---|---|
 | Framework | Astro 5, fully static output (`@astrojs/vercel` adapter; React only for the Keystatic admin) |
 | Styling | Tailwind 4, tokens in the `@theme` block of `src/styles/global.css`; component CSS in `@layer components` |
-| Type | Fraunces, Inter, JetBrains Mono, self-hosted via `@fontsource-variable/*` |
+| Type | Bricolage Grotesque, Newsreader, IBM Plex Mono, self-hosted via fontsource |
+| Motion and navigation | GSAP core (page wipe, set type) and Astro `<ClientRouter />` with hover prefetch; photographs dither and develop in the browser (`src/scripts/develop.ts`) |
 | CMS | Keystatic (git-based, admin at `/keystatic`); content is MDX/Markdown/JSON under `src/content/` |
 | Hosting | Vercel; a push to `main` deploys production |
 | Forms | Web3Forms, posting from `/work-with-me/#enquire` to `/thanks/` |
@@ -61,8 +62,8 @@ Both `keystatic.config.ts` and `src/content.config.ts` must carry the same field
 Violating any of these is a bug. The working detail is in [CLAUDE.md](CLAUDE.md).
 
 - Fully static. React never reaches the public site.
-- Client JS budget: 0 KB on Home, About, Now, Work with me, program pages and articles; ≤ 2 KB on the Thoughts and Projects indexes; ≤ 6 KB on the Gallery. The inline `.js` class script and the GA4 tag are the only other scripts. Nothing is hidden without the `.js` class, so every page reads with scripts blocked.
-- The palette has nine tokens and no others; the type ramp has three tiers; a hairline is the only surface; no gradients, shadows or blurred chrome. See CLAUDE.md and rebuild-plan.md §3.
+- Client JS budget: ≤ 45 KB gzip on any page (measured December 2026: about 37 KB, 39 KB on Gallery pages), no UI framework, GSAP core as the one animation library. The inline `.js` class script and the GA4 tag are the only scripts outside the bundle. Nothing is hidden without the `.js` class, so every page reads with scripts blocked, and under reduced motion nothing animates.
+- The palette has ten tokens and no others (two inks on white, one highlighter); the type ramp has three tiers; a hairline is the only surface; images sit square to the grid; no gradients, shadows, blurred chrome, badges, chips or counters. See CLAUDE.md and docs/v4/brandbook.md.
 - One `h1` per page, semantic landmarks, WCAG AA contrast, visible keyboard focus.
 - Copy follows [voice.md](voice.md). Every factual claim has a source URL. No peso figures on the site. "Aligned to PSF-AAI", never "certified".
 - Content in `src/content/pages/about.md`, `src/content/now/`, `src/content/thoughts/` and `src/assets/thoughts/` is Paul's and is not edited by the build.

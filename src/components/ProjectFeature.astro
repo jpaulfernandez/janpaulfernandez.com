@@ -1,0 +1,41 @@
+---
+// A project row with a picture: text on columns 1-4, picture on 5-12. Home
+// and the Projects index. The picture rests as dither and develops
+// when the row is hovered, focused or tapped.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { hasPage, type ProjectEntry } from '../lib/projects';
+
+interface Props {
+  project: ProjectEntry;
+  image: ImageMetadata;
+  alt: string;
+  /** h2 where the row sits directly under the page h1. */
+  heading?: 'h2' | 'h3';
+}
+
+const { project, image, alt, heading: Heading = 'h3' } = Astro.props;
+const p = project.data;
+const href = hasPage(project) ? `/projects/${project.id}/` : p.link;
+---
+
+<article class="feature" data-dev-host>
+  <div class="cols">
+    <div class="txt">
+      <p class="mono">{p.year}</p>
+      <Heading class="t">{href ? <a href={href} class="stretch"><span class="mk">{p.title}</span></a> : p.title}</Heading>
+      <p class="subtext">{p.summary}</p>
+    </div>
+    <div class="shot">
+      <div class="dev" data-dev="whole" data-key={project.id} data-gamma=".55" data-local=".9">
+        <Image
+          src={image}
+          alt={alt}
+          widths={[640, 960, 1400, 1840]}
+          sizes="(max-width: 820px) 100vw, 62vw"
+          style="height: auto"
+        />
+      </div>
+    </div>
+  </div>
+</article>

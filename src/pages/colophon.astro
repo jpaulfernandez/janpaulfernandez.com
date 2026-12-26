@@ -12,7 +12,7 @@ const seoData = [
   ]),
 ];
 
-// Every entry states a fact about the current build (v3, Phase 31). Update it
+// Every entry states a fact about the current build (v4). Update it
 // when the stack changes: a colophon that lies about its own stack is worse
 // than no colophon.
 const stack = [
@@ -33,8 +33,8 @@ const stack = [
   },
   {
     label: 'Type',
-    value: 'Fraunces + Inter + JetBrains Mono',
-    note: 'Fraunces draws the headlines, Inter the text and interface, JetBrains Mono the labels, dates and code. All three are variable fonts from Fontsource, self-hosted.',
+    value: 'Bricolage Grotesque + Newsreader + IBM Plex Mono',
+    note: 'Bricolage Grotesque draws the headlines and the interface, Newsreader the long reading, IBM Plex Mono the dates, captions and code. The first two are variable fonts. All three come from Fontsource, self-hosted.',
   },
   {
     label: 'Hosting',
@@ -49,10 +49,9 @@ const stack = [
 ];
 
 const principles = [
-  'Static HTML before an island. Vanilla JS before a framework. CSS before JS. There is no animation library.',
+  'Static HTML before an island. Vanilla JS before a framework. CSS before JS. GSAP is the one animation library.',
   'Nothing on the page depends on JavaScript to be readable — turn it off and every word is still there.',
-  'Reading time is Math.ceil(words / 200), not a dependency.',
-  'One red, used like a highlighter: sparingly enough that it still means something.',
+  'Two inks on white, black and one green. The only other colour is a yellow, used like a highlighter: sparingly enough that it still means something.',
   'Every colour used at body size clears WCAG AA against the white ground.',
 ];
 ---
@@ -64,62 +63,51 @@ const principles = [
 >
   <JsonLd data={seoData} slot="head" />
 
-  <section class="page-head">
-    <div class="shell">
-      <h1 class="display">
-        Colophon
-      </h1>
-      <p class="lead mt-8">
+  <div class="shell">
+    <h1 class="page-title"><span class="ln"><span>Colophon</span></span></h1>
+    <div class="cols">
+      <p class="who">
         What this site is made of, and the rules it follows. Kept here so the
         next person who asks — usually me, a year from now — has an answer.
       </p>
     </div>
-  </section>
 
-  <div class="shell pb-24 md:pb-32">
-    <section aria-labelledby="stack-heading">
-      <h2 id="stack-heading" class="kicker">Stack</h2>
-      <dl class="mt-8 m-0">
-        {stack.map((item) => (
-          <div
-            class="grid md:grid-cols-[10rem_1fr] gap-x-10 gap-y-2 py-8 border-b border-[var(--line)]"
-          >
-            <dt class="mono-micro">{item.label}</dt>
-            <dd class="m-0">
-              <span class="block text-h3 text-ink-900 leading-tight">{item.value}</span>
-              <span class="block mt-3 subtext max-w-[62ch]">
-                {item.note}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
+    <section class="part cols" aria-labelledby="stack-heading">
+      <h2 id="stack-heading" class="sec-title">Stack</h2>
+      <div class="part-body">
+        <dl class="rows">
+          {stack.map((item) => (
+            <div>
+              <dt class="subtext">{item.label}</dt>
+              <dd>
+                <p class="font-semibold">{item.value}</p>
+                <p class="subtext mt-1">{item.note}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
 
-    <section class="section" aria-labelledby="rules-heading">
-      <h2 id="rules-heading" class="kicker">Rules</h2>
-      <ul class="mt-10 m-0 p-0 list-none flex flex-col gap-6">
-        {principles.map((line) => (
-          <li class="flex gap-5 subtext max-w-[68ch]">
-            <span class="text-ink-400 shrink-0 mono" aria-hidden="true">—</span>
-            <span>{line}</span>
-          </li>
-        ))}
-      </ul>
+    <section class="part cols" aria-labelledby="rules-heading">
+      <h2 id="rules-heading" class="sec-title">Rules</h2>
+      <div class="part-body">
+        <ul class="ticks rules">{principles.map((line) => <li>{line}</li>)}</ul>
+      </div>
     </section>
 
-    <section aria-labelledby="source-heading">
-      <h2 id="source-heading" class="kicker">Source</h2>
-      <p class="mt-10 mb-0 subtext max-w-[62ch]">
-        Photography is mine. Words are mine. If something here is useful to you,
-        take it — no attribution needed.
-      </p>
+    <section class="part cols" aria-labelledby="source-heading">
+      <h2 id="source-heading" class="sec-title">Source</h2>
+      <div class="part-body">
+        <p class="source">
+          Photography is mine. Words are mine. If something here is useful to you,
+          take it — no attribution needed.
+        </p>
+      </div>
     </section>
   </div>
 </BaseLayout>
 
 <style>
-  .page-head {
-    padding-block: clamp(8rem, 6rem + 8vw, 12rem) clamp(3rem, 2rem + 4vw, 5rem);
-  }
+  .rules, .source { max-width: 60ch; }
 </style>

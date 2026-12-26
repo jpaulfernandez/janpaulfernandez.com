@@ -1,87 +1,47 @@
 ---
+// The career on /about as ledger rows, newest first: period, role, then the
+// organisation and its line. Ids stay so /about/#rappler keeps working.
 import { render } from 'astro:content';
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   entries: CollectionEntry<'career'>[];
-  variant?: 'compact' | 'full';
-  sortOrder?: 'asc' | 'desc';
 }
 
-const { entries, variant = 'compact', sortOrder = 'desc' } = Astro.props;
-
-// Sort entries by order (desc = latest first, asc = oldest first)
-const sortedEntries = [...entries].sort((a, b) =>
-  sortOrder === 'desc' ? b.data.order - a.data.order : a.data.order - b.data.order
-);
-
-const processedEntries = await Promise.all(
-  sortedEntries.map(async (entry) => {
-    const { Content } = await render(entry);
-    return {
-      ...entry,
-      Content,
-    };
-  })
+const rows = await Promise.all(
+  [...Astro.props.entries]
+    .sort((a, b) => b.data.order - a.data.order)
+    .map(async (entry) => ({ ...entry, Content: (await render(entry)).Content }))
 );
 ---
 
-<div class:list={['rail', variant === 'compact' && 'rail-compact']}>
-  {
-    processedEntries.map(({ data, Content, id }) => (
-      <article class="rail-item" id={variant === 'full' ? id : undefined}>
-        <span class="rail-date">{data.period}</span>
-
-        <div class="flex items-start justify-between gap-4">
-          <div class="min-w-0">
-            <h3 class="m-0">{data.role}</h3>
-            <p class="text-ink-400 mb-0 mt-2 text-small">{data.org}</p>
-          </div>
-
-          {data.logo && (
-            <Image
-              src={data.logo}
-              alt={`${data.org} logo`}
-              class="career-logo"
-              width={40}
-              height={40}
-            />
-          )}
+<ul class="led">
+  {rows.map(({ id, data, Content }) => (
+    <li id={id}>
+      <div class="cols row">
+        <p class="mono period">{data.period}</p>
+        <h3 class="role">{data.role}</h3>
+        <div class="org">
+          <p>{data.org}</p>
+          <div class="subtext"><Content /></div>
         </div>
-
-        {variant === 'full' ? (
-          <div class="prose mt-6 max-w-[64ch]">
-            <Content />
-          </div>
-        ) : (
-          <a href={`/about/#${id}`} class="link-arrow mt-4">
-            Read full story
-          </a>
-        )}
-      </article>
-    ))
-  }
-</div>
+      </div>
+    </li>
+  ))}
+</ul>
 
 <style>
-  /* Logos are supplied as full-colour marks on light grounds. Rather than
-   * ask for a second set of assets, they sit at reduced opacity until the
-   * entry is hovered — which also stops six brand colours competing with the
-   * one accent the palette allows. */
-  .career-logo {
-    width: 2.5rem;
-    height: 2.5rem;
-    object-fit: contain;
-    flex-shrink: 0;
-    margin-top: 0.25rem;
-    opacity: 0.55;
-    filter: grayscale(1);
-    transition: opacity 0.22s var(--ease-out-quint), filter 0.4s var(--ease-out-quint);
-  }
-  .rail-item:hover .career-logo { opacity: 1; filter: grayscale(0); }
+  .role { font-size: 1.75rem; font-stretch: 88%; letter-spacing: -0.02em; line-height: 1.1; }
+  .org > p { font-weight: 600; }
+  .org .subtext { max-width: 60ch; margin-top: 4px; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .career-logo { opacity: 1; filter: none; }
+  @media (min-width: 821px) {
+    .period { grid-column: 1 / 3; }
+    .role { grid-column: 3 / 7; }
+    .org { grid-column: 7 / 13; }
+  }
+  @media (max-width: 820px) {
+    .period, .role, .org { grid-column: 1 / -1; }
+    .role { margin: 0.1em 0 0.45em; }
   }
 </style>

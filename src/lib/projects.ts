@@ -1,11 +1,13 @@
+import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import oddhallsDesign from '../assets/projects/oddhalls/design-trimmed.webp';
 
 export type ProjectEntry = CollectionEntry<'projects'>;
 
 export const PROJECT_KINDS = ['product', 'work', 'talk', 'side'] as const;
 export type ProjectKind = (typeof PROJECT_KINDS)[number];
 
-/** Plural, for filter chips. */
+/** Plural, for the filter. */
 export const KIND_LABEL: Record<ProjectKind, string> = {
   product: 'Products',
   work: 'Work',
@@ -13,7 +15,7 @@ export const KIND_LABEL: Record<ProjectKind, string> = {
   side: 'Side projects',
 };
 
-/** Singular, for rows and kickers. */
+/** Singular, for rows. */
 export const KIND_NOUN: Record<ProjectKind, string> = {
   product: 'Product',
   work: 'Work',
@@ -41,22 +43,6 @@ export async function getProjects(): Promise<ProjectEntry[]> {
   return sortProjects(await getCollection('projects'));
 }
 
-/**
- * Groups projects by year, preserving input order within each year.
- * Feed it the output of getProjects() to get newest-year-first groups.
- */
-export function groupProjectsByYear(
-  projects: ProjectEntry[]
-): { year: string; items: ProjectEntry[] }[] {
-  const groups = new Map<string, ProjectEntry[]>();
-  for (const project of projects) {
-    const items = groups.get(project.data.year) ?? [];
-    items.push(project);
-    groups.set(project.data.year, items);
-  }
-  return [...groups.entries()].map(([year, items]) => ({ year, items }));
-}
-
 export function projectsByKind(projects: ProjectEntry[], kind: ProjectKind): ProjectEntry[] {
   return projects.filter((p) => p.data.kind === kind);
 }
@@ -76,4 +62,26 @@ export function recentProjects(all: ProjectEntry[], n: number): ProjectEntry[] {
   const featured = sortProjects(all.filter((p) => p.data.featured));
   const rest = sortProjects(all.filter((p) => !p.data.featured));
   return [...featured, ...rest].slice(0, n);
+}
+
+/**
+ * Projects with a picture, and the rest. The picture is the entry's `cover`.
+ * Oddhalls has none yet, so its Design stage stands in, with the window's
+ * rounded corners trimmed off.
+ */
+export function splitByPicture(projects: ProjectEntry[]) {
+  const pictures: { project: ProjectEntry; image: ImageMetadata; alt: string }[] = [];
+  const ledger: ProjectEntry[] = [];
+  for (const project of projects) {
+    const { cover, title } = project.data;
+    if (cover) pictures.push({ project, image: cover, alt: title });
+    else if (project.id === 'oddhalls') {
+      pictures.push({
+        project,
+        image: oddhallsDesign,
+        alt: 'The Oddhalls Design stage: photobook spreads laid out on canvas with snap guides and filmstrip.',
+      });
+    } else ledger.push(project);
+  }
+  return { pictures, ledger };
 }

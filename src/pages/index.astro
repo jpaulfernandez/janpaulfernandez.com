@@ -1,56 +1,36 @@
 ---
-// index.astro — rebuild-plan §5.1, task 34.2. Home is a router: what Paul
-// does for people, then the ways in, the proof, and the way out to a call.
-// Zero client JS (README rule 7): no <script>, no data-* motion attributes.
-//
-// Section rhythm (a rule marks a turn in the argument, CLAUDE.md):
-//
-// | # | Section            | Class                   | Why                                          |
-// |---|--------------------|-------------------------|----------------------------------------------|
-// | 1 | Hero               | .hero (no rule)         | opens the page                               |
-// | 2 | Three ways to work | .section-tight          | continues the hero's argument: what I do     |
-// | 3 | Program band       | .section.section-ruled  | new argument: the packaged offer; the page's |
-// |   |                    |                         | only .panel-tint                             |
-// | 4 | Recent projects    | .section.section-ruled  | new argument: proof                          |
-// | 5 | Latest thoughts    | .section-tight          | continues the proof: the thinking behind it  |
-// | 6 | Now, briefly       | .section-tight          | continues it: what is live this month        |
-// | 7 | Closing CTA        | .section.section-ruled  | the turn to action                           |
-//
-// Red fills: the header's "Book a scoping call" is the one above the fold, so
-// the hero's primary action is a hairline .btn (rebuild-plan §3.1 over §5.1;
-// Paul to confirm). The closing CTA's .btn-primary is the only one in <main>.
+// index.astro: Home. The person first (name, intro, one photograph), then
+// what he writes, makes and is up to, then one ending. Only the ending talks
+// about working together. Order and wording: docs/v4/brandbook.md section 7.
 import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import JsonLd from '../components/JsonLd.astro';
-import PostListItem from '../components/PostListItem.astro';
-import ProgramSteps from '../components/ProgramSteps.astro';
-import ProjectRow from '../components/ProjectRow.astro';
+import LedgerRow from '../components/LedgerRow.astro';
+import PageClose from '../components/PageClose.astro';
+import ProjectFeature from '../components/ProjectFeature.astro';
 import { person, webSite, breadcrumbs } from '../lib/schema';
 import { getPublishedThoughts } from '../lib/thoughts';
-import { getProjects, recentProjects } from '../lib/projects';
+import { getProjects, recentProjects, splitByPicture } from '../lib/projects';
 import { formatDate } from '../lib/dates';
 import portrait from '../assets/paul.webp';
 
 const homeEntry = await getEntry('home', 'home');
 const workWithMe = await getEntry('workWithMe', 'workWithMe');
-const programPage = await getEntry('programPage', 'program');
-if (!homeEntry || !workWithMe || !programPage) {
-  throw new Error('home, workWithMe or programPage singleton is missing.');
+const heroSet = await getEntry('gallery', 'daniel-caesar-at-wanderland');
+const heroPhoto = heroSet?.data.photos.find((p) => p.image.src.includes('daniel-03'));
+if (!homeEntry || !workWithMe || !heroSet || !heroPhoto) {
+  throw new Error('The home or workWithMe singleton, or the hero photograph, is missing.');
 }
 const { heroStatement, heroWho } = homeEntry.data;
 const { modes } = workWithMe.data;
-const program = programPage.data;
 
 const PROGRAM_URL = '/work-with-me/ai-resilient-organisation/';
 const EMAIL = 'jpaul.fernandez18@gmail.com';
 
-const projects = recentProjects(await getProjects(), 3);
+const { pictures, ledger } = splitByPicture(recentProjects(await getProjects(), 3));
 
-const thoughts = (await getPublishedThoughts()).slice(0, 3).map((post) => {
-  const words = post.body ? post.body.split(/\s+/).filter(Boolean).length : 0;
-  return { post, readingTime: Math.max(1, Math.ceil(words / 200)) };
-});
+const thoughts = (await getPublishedThoughts()).slice(0, 3);
 
 const nowEntries = [...(await getCollection('now'))]
   .sort((a, b) => b.data.date.localeCompare(a.data.date))
@@ -73,204 +53,212 @@ const seoData = [
 >
   <JsonLd data={seoData} slot="head" />
 
-  {/* 1 — Hero. Opens the page; no rule. The portrait is the LCP element:
-      eager, high priority, never wider than 800px. It comes first in the DOM
-      and stacks above the statement on narrow screens. */}
-  <section class="hero">
-    <div class="shell hero-grid">
-      <figure class="portrait hero-portrait">
-        <Image
-          src={portrait}
-          alt="Paul Fernandez"
-          width={800}
-          widths={[320, 480, 640, 800]}
-          sizes="(min-width: 64rem) 28rem, (min-width: 48rem) 40vw, 70vw"
-          loading="eager"
-          fetchpriority="high"
-        />
-      </figure>
-      <div class="hero-text">
-        <h1 class="display hero-statement">{heroStatement}</h1>
-        <p class="subtext mt-8 mb-0 max-w-[52ch]">{heroWho}</p>
-        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <a href="/work-with-me/" class="btn btn-ghost">Work with me</a>
-          <a href={PROGRAM_URL} class="link">See the program</a>
-        </div>
-      </div>
+  <div class="shell">
+    <div class="name-box">
+      <h1 class="name"><span class="ln"><span>Paul</span></span> <span class="ln"><span>Fernandez</span></span></h1>
     </div>
-  </section>
-
-  {/* 2 — Three ways to work. Continues the hero; Work with me owns the copy. */}
-  {modes.length > 0 && (
-    <section class="section-tight" aria-labelledby="ways-heading">
-      <div class="shell">
-        <h2 id="ways-heading" class="kicker">Three ways to work</h2>
-        <ul class="rows mt-6">
-          {modes.map((mode) => (
-            <li>
-              <a href={`/work-with-me/#${mode.anchor}`} class="row-link">
-                <span class="min-w-0">
-                  <span class="row-title block font-medium">{mode.name}</span>
-                  <span class="subtext block mt-2 max-w-[60ch]">{mode.line}</span>
-                </span>
-                <span class="row-meta" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
-
-  {/* 3 — Program band. A new argument; the page's only tinted block. */}
-  <section class="section section-ruled" aria-labelledby="program-heading">
-    <div class="shell">
-      <div class="panel-tint program-band">
-        <p class="kicker">Program</p>
-        <h2 id="program-heading" class="statement-sm mt-8 max-w-[24ch]">{program.headline}</h2>
-        <p class="subtext mt-6 mb-0 max-w-[60ch]">{program.sub}</p>
-        <div class="mt-10">
-          <ProgramSteps steps={program.steps} />
-        </div>
-        <p class="mt-10 mb-0">
-          <a href={PROGRAM_URL} class="link">See the program</a>
+    <div class="cols hero">
+      <p class="who">{heroWho}</p>
+      <div class="plate">
+        <button type="button" class="dev" data-dev="brush" data-key="daniel-03" data-seed=".63,.11,.23">
+          <span class="sr-only">Develop the photograph.</span>
+          <Image
+            src={heroPhoto.image}
+            alt={heroPhoto.caption ?? ''}
+            widths={[640, 900, 1280, 1800]}
+            sizes="(max-width: 820px) 100vw, 66vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </button>
+        <p class="cap mono">
+          <a class="mk hit" href={`/gallery/${heroSet.id}/`}>{heroSet.data.title}</a>
         </p>
       </div>
     </div>
+  </div>
+
+  <section class="sec shell" aria-labelledby="h-thoughts">
+    <div class="sec-top">
+      <h2 id="h-thoughts" class="sec-title">Thoughts</h2>
+      <a class="link mk hit" href="/thoughts/">All thoughts</a>
+    </div>
+    <ul class="essays">
+      {thoughts.map((post) => (
+        <li>
+          <a class="cols" href={`/thoughts/${post.id}/`}>
+            <span class="t"><span class="mk">{post.data.title}</span></span>
+            <time class="mono" datetime={post.data.publishedDate}>{formatDate(post.data.publishedDate)}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  {/* 4 — Recent projects. A new argument: proof. Featured first, then newest. */}
-  {projects.length > 0 && (
-    <section class="section section-ruled" aria-labelledby="projects-heading">
-      <div class="shell">
-        <div class="flex items-end justify-between gap-6">
-          <h2 id="projects-heading" class="kicker flex-1">Projects</h2>
-          <a href="/projects/" class="link-arrow shrink-0">All projects</a>
-        </div>
-        <ul class="rows mt-6">
-          {projects.map((project) => <ProjectRow project={project} />)}
-        </ul>
-      </div>
-    </section>
-  )}
+  <section class="sec shell" aria-labelledby="h-projects">
+    <div class="sec-top projects-top">
+      <h2 id="h-projects" class="sec-title-big">Projects</h2>
+      <a class="link mk hit" href="/projects/">All projects</a>
+    </div>
+    <div class="features">
+      {pictures.map((x) => <ProjectFeature {...x} />)}
+    </div>
+    <ul class="led">
+      {ledger.map((project) => <LedgerRow project={project} />)}
+    </ul>
+  </section>
 
-  {/* 5 — Latest thoughts. Continues the proof. */}
-  {thoughts.length > 0 && (
-    <section class="section-tight" aria-labelledby="thoughts-heading">
-      <div class="shell">
-        <div class="flex items-end justify-between gap-6">
-          <h2 id="thoughts-heading" class="kicker flex-1">Thoughts</h2>
-          <a href="/thoughts/" class="link-arrow shrink-0">All thoughts</a>
-        </div>
-        <ul class="rows mt-2">
-          {thoughts.map(({ post, readingTime }) => (
-            <li>
-              <PostListItem
-                title={post.data.title}
-                type={post.data.type}
-                topics={post.data.topics || []}
-                date={post.data.publishedDate}
-                excerpt={post.data.excerpt}
-                url={`/thoughts/${post.id}/`}
-                readingTime={readingTime}
-                stage={post.data.stage}
-                cover={post.data.cover}
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
-
-  {/* 6 — Now, briefly. Continues it: what is live this month. No snippet, no
-      dot — the dot belongs to the Now page. */}
-  {nowEntries.length > 0 && (
-    <section class="section-tight" aria-labelledby="now-heading">
-      <div class="shell now-brief">
-        <div class="flex items-end justify-between gap-6 md:flex-col md:items-start md:justify-start md:gap-4">
-          <h2 id="now-heading" class="kicker now-kicker">Now</h2>
-          <a href="/now/" class="link-arrow shrink-0">Full timeline</a>
-        </div>
-        <ul class="rows now-list">
+  <section class="sec now shell" aria-labelledby="h-now">
+    <div class="cols rule">
+      <h2 id="h-now" class="sec-title">Now</h2>
+      <div class="list">
+        <ul>
           {nowEntries.map((entry) => (
-            <li class="now-row">
-              <time class="mono-micro" datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
-              <a href="/now/" class="now-title">{entry.data.title || entry.id}</a>
+            <li>
+              <time class="mono" datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
+              <a href="/now/"><span class="mk">{entry.data.title || entry.id}</span></a>
             </li>
           ))}
         </ul>
+        <p class="more"><a class="link mk hit" href="/now/">Full timeline</a></p>
       </div>
-    </section>
-  )}
+    </div>
+  </section>
 
-  {/* 7 — Closing CTA. The turn to action; the only red fill in <main>. */}
-  <section class="section section-ruled" aria-labelledby="cta-heading">
-    <div class="shell">
-      <h2 id="cta-heading" class="statement-sm max-w-[22ch]">
-        Not sure which of these you need? That's what the first call is for.
-      </h2>
-      <p class="subtext mt-6 mb-0">
-        Or email me: <a href={`mailto:${EMAIL}`} class="link">{EMAIL}</a>
-      </p>
-      <div class="mt-10">
-        <a href="/work-with-me/#enquire" class="btn btn-primary">Book a scoping call</a>
+  <section class="sec end shell" aria-labelledby="h-end">
+    <div class="cols rule">
+      <div class="say">
+        <h2 id="h-end">{heroStatement}</h2>
+        <ul class="ways">
+          {modes.map((mode) => (
+            <li><a class="mk hit" href={`/work-with-me/#${mode.anchor}`}>{mode.name}</a></li>
+          ))}
+          <li><a class="mk hit" href={PROGRAM_URL}>AI-Resilient Organisation</a></li>
+        </ul>
+        <div class="close"><PageClose email={EMAIL} /></div>
+      </div>
+      <div class="face">
+        <button type="button" class="dev" data-dev="whole" data-key="paul" data-gamma=".72" data-local=".7">
+          <span class="sr-only">Develop the photograph.</span>
+          <Image
+            src={portrait}
+            alt="Paul Fernandez"
+            widths={[320, 480, 800, 1100]}
+            sizes="(max-width: 820px) min(83vw, 320px), 31vw"
+          />
+        </button>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  /* No viewport-height hero: the page opens as a document, with the start of
-   * the next section in view. */
-  .hero {
-    padding-block: clamp(3rem, 2rem + 6vw, 6rem) var(--space-xl);
-  }
-  /* A sentence, not a slogan: one step below the display ladder's top so
-   * seventeen words stay four or five lines on a laptop. */
-  .hero-grid {
-    display: grid;
-    gap: var(--space-l) 4rem;
-    align-items: center;
-  }
-  .hero-portrait { width: 70vw; max-width: 22rem; }
-  @media (min-width: 48rem) {
-    .hero-grid { grid-template-columns: 40vw minmax(0, 1fr); }
-    .hero-portrait { width: auto; max-width: none; }
-  }
-  @media (min-width: 64rem) {
-    .hero-grid { grid-template-columns: 28rem minmax(0, 1fr); }
-  }
-  .hero-statement {
-    font-size: var(--text-h1);
-    line-height: 1.05;
-    max-width: 20ch;
+  /* The name spans both margins. Sized against its own box, not the viewport,
+   * so a classic scrollbar cannot push it past the edge. */
+  .name-box { container-type: inline-size; }
+  .name {
+    font-size: 17.02cqi;
+    font-variation-settings: 'opsz' 96;   /* one drawing at every size, so the width holds */
+    font-weight: 700;
+    font-stretch: 84%;
+    text-transform: uppercase;
+    letter-spacing: -0.012em;
+    line-height: 0.8;
+    margin-left: -0.028em;
+    padding-top: 0.04em;
+    white-space: nowrap;
   }
 
-  .program-band { padding: var(--space-l); }
+  .hero { padding-top: clamp(20px, 2.6vw, 40px); align-items: start; }
+  .who { grid-column: 1 / 5; margin-top: -0.28em; padding-right: 12px; }
+  .plate { grid-column: 5 / 13; margin-right: calc(var(--edge) * -1); }
+  .plate .dev { aspect-ratio: 4 / 3; }
 
-  /* Now, briefly: label left, list right from md up. */
-  .now-brief { display: grid; gap: 1.5rem 3rem; }
-  .now-kicker::after { display: none; }
-  .now-row {
-    display: grid;
-    gap: 0.25rem 1.5rem;
-    padding-block: var(--space-s);
+  .projects-top { align-items: end; padding-top: 20px; }
+  .features { margin-top: clamp(28px, 3.4vw, 52px); }
+  .led { margin-top: clamp(36px, 4vw, 60px); }
+
+  /* An excerpt of /now/: date, spine, title on column 5, as on that page. The
+   * spine is drawn per entry, from its node to the next one's. */
+  .now .rule { padding-top: clamp(24px, 2.6vw, 40px); align-items: baseline; }
+  .now h2 { grid-column: 1 / 3; }
+  .list, .list ul, .list li { display: grid; grid-template-columns: subgrid; }
+  .list { grid-column: 3 / 13; }
+  .list ul, .list li { grid-column: 1 / -1; }
+  .list li {
+    --node: 0.56em;                       /* centre of the title's x-height */
+    position: relative;
+    align-items: baseline;
+    padding-bottom: clamp(28px, 2.8vw, 42px);
+    font-size: 1.375rem;
   }
-  .now-row:first-child { border-top: 1px solid var(--line); }
-  .now-title {
-    color: var(--color-ink-900);
+  .list li:first-child { font-size: 1.75rem; }
+  .list time { grid-column: 1 / 3; }
+  .list li a {
+    grid-column: 3 / -1;
+    font-weight: 600;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .list li::before, .list li::after { content: ""; position: absolute; grid-column: 3 / -1; }
+  .list li::before {
+    top: var(--node);
+    bottom: calc(var(--node) * -1);
+    left: -20px;
+    width: 1px;
+    background: var(--line);
+  }
+  .list li:last-child::before { bottom: 0; }
+  .list li::after {
+    top: calc(var(--node) - 4px);
+    left: -24px;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--color-fatigue);
+    background: var(--color-paper);
+  }
+  .list li:first-child::after { border-color: var(--color-ink); background: var(--color-ink); }
+  .more { grid-column: 3 / -1; margin-top: 14px; }
+
+  .end .rule { padding-top: clamp(24px, 2.6vw, 40px); }
+  .say { grid-column: 1 / 8; display: flex; flex-direction: column; }
+  .end h2 { font-size: clamp(2rem, 4.35vw, 4.25rem); line-height: 1; }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-top: clamp(28px, 3vw, 44px);
     font-weight: 500;
-    text-decoration: none;
   }
-  .now-title:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.15em;
-  }
+  .close { margin-top: auto; padding-top: 48px; }
+  .face { grid-column: 9 / 13; }
+  .face .dev { aspect-ratio: 4 / 5; }
+  .face img { object-position: 50% 22%; }
 
-  @media (min-width: 48rem) {
-    .now-brief { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-    .now-row { grid-template-columns: 8rem minmax(0, 1fr); align-items: baseline; }
+  @media (max-width: 820px) {
+    .name { font-size: 24.9cqi; line-height: 0.86; padding-top: 0.1em; white-space: normal; }
+    .hero { padding-top: 18px; }
+    .plate { grid-column: 1 / -1; grid-row: 1; margin-left: calc(var(--edge) * -1); }
+    .cap { padding-left: var(--edge); }
+    .who { grid-column: 1 / -1; margin-top: 28px; padding: 0; }
+    .now h2, .list { grid-column: 1 / -1; }
+    .now .rule { padding-top: 14px; }
+    .now h2 { margin-bottom: 22px; }
+    /* Date over title, both right of the spine; the node sits on the date. */
+    .list li { --node: 0.6rem; display: block; padding-left: 28px; }
+    .list time, .list li a { display: block; }
+    .list time { margin-bottom: 6px; }
+    .list li::before { left: 4px; }
+    .list li::after { left: 0; }
+    .more { grid-column: 1 / -1; padding-left: 28px; }
+    /* Statement, portrait, links, close. */
+    .say { display: contents; }
+    .say > * { grid-column: 1 / -1; order: 2; }
+    .say > h2 { order: 0; }
+    .end h2 { font-size: clamp(2rem, 6.2vw, 4.25rem); }
+    .face { order: 1; grid-column: 1 / -1; width: min(83%, 320px); margin: 36px 0 0 calc(var(--edge) * -1); }
+    .ways { gap: 8px 24px; }
   }
 </style>

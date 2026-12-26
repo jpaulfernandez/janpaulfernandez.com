@@ -1,27 +1,33 @@
 @import "tailwindcss";
-/* v3 type trio (31.1), self-hosted via @fontsource-variable. Fraunces uses the
- * opsz entry (opsz 9–144 + wght 100–900) for optical sizing; Inter and
- * JetBrains Mono use the default wght entry. */
-@import "@fontsource-variable/fraunces/opsz.css";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
+/* Type trio, self-hosted via fontsource. Bricolage uses the "standard" entry:
+ * it is the one file that carries opsz, wdth and wght together. */
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+/* Stands in for Bricolage in the page-wide name and titles while the web font
+ * loads or if it never does. Scaled so the line is never wider than the real
+ * one; without it the Home name runs off the page. */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial Bold"), local("Arial"), local("Roboto Bold"), local("Roboto");
+  font-weight: 200 800;
+  size-adjust: 66%;
+}
 
 /* ============================================================================
- * v3 (Phase 31, 2026-10-29) — white ground, cherry type, red/blue accents.
- * Spec: rebuild-plan.md §3. Every token below is measured on #FFFFFF:
+ * v4 "Proof": white paper, one black ink, one spot colour.
+ * Rules: docs/v4/brandbook.md. Contrast on #FFFFFF:
  *
- *   ink-900    #351E28  15.35:1  headings, body, nav, text on red-500 (5.0:1)
- *   ink-600    #594C57   8.09:1  secondary reading copy — subtext, lead, FAQ
- *   ink-400    #6B6470   5.71:1  METADATA ONLY — dates, counters, kickers
- *   red-700    #A4402F   6.26:1  inline links, small accent text, focus ring
- *   red-500    #FF5C34   3.07:1  NON-BODY: fills, display words ≥ 24px, rules
- *   blue-100   #D7EFFF   ground  .panel-tint, KeyTakeaway, code/kbd
- *   blue-200   #BAC9D8   1.69:1  NON-TEXT: hairlines (--line), input borders
- *   paper      #FFFFFF   ground  the page
- *   paper-100  #F7F8FA   ground  alternate section ground, once per page
- *
- * A hairline is the only surface: 1px --line, radius ≤ 4px, no shadow, no blur,
- * no colour ramps. Red never carries white text.
+ *   ink          #050517  20.2:1  headings, body, nav, heavy rules
+ *   ink-600      #4A4A5C   8.7:1  secondary reading copy; dates on tinted grounds
+ *   ink-400      #6F6F82   4.9:1  dates, folios, frame numbers, on white only
+ *   fatigue      #5A6638   6.2:1  fills (white type on it), display words
+ *   fatigue-700  #3A4326  10.4:1  green at text size, focus ring
+ *   fatigue-200  #CDD3B8  hairlines (--line), crop marks
+ *   fatigue-100  #EEF0E4  tinted ground, once per page
+ *   newsprint    #F3F1EA  alternate ground, once per page
+ *   pollen       #E8B931  highlighter only; never text, never under ink-400
  * ========================================================================= */
 
 @theme {
@@ -54,86 +60,50 @@
   --spacing-96: 24rem;         /* 384              */
 
   /* ---- Colour ----------------------------------------------------------
-   * Reset the whole namespace so Tailwind's own red, blue, white and black
-   * cannot resolve: an off-palette `bg-red-400` must be a dead class, not a
-   * silent near-miss. transparent/current/inherit are built in outside the
-   * namespace and survive. Exactly nine tokens. */
+   * Reset the namespace so Tailwind's own colours cannot resolve: an
+   * off-palette class must be dead, not a silent near-miss. */
   --color-*: initial;
-  --color-red-500: #FF5C34;    /* fills, display words ≥ 24px, rules — never body text */
-  --color-red-700: #A4402F;    /* inline links, small accent text, focus ring */
-  --color-blue-100: #D7EFFF;   /* tinted ground: .panel-tint, KeyTakeaway, code */
-  --color-blue-200: #BAC9D8;   /* non-text: hairlines, table rules, input borders */
-  --color-ink-900: #351E28;    /* headings, body, nav, text on red-500 */
-  --color-ink-600: #594C57;    /* secondary reading copy — subtext, lead, FAQ */
-  --color-ink-400: #6B6470;    /* metadata only — dates, counters, kickers */
-  --color-paper: #FFFFFF;      /* page ground */
-  --color-paper-100: #F7F8FA;  /* alternate section ground, once per page */
+  --color-paper: #FFFFFF;
+  --color-newsprint: #F3F1EA;
+  --color-ink: #050517;
+  --color-ink-600: #4A4A5C;
+  --color-ink-400: #6F6F82;
+  --color-fatigue: #5A6638;
+  --color-fatigue-700: #3A4326;
+  --color-fatigue-200: #CDD3B8;
+  --color-fatigue-100: #EEF0E4;
+  --color-pollen: #E8B931;
 
   /* ---- Typography ------------------------------------------------------ */
-  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --font-body: "Inter Variable", ui-sans-serif, system-ui, -apple-system,
-               "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular",
-               Menlo, Consolas, monospace;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Fallback", system-ui, sans-serif;
+  --font-body: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-reading: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  /* Semantic sizes, re-pointed at the Oddhalls step ladder in :root so the
-   * text-h2 / text-small / … utilities keep working with zero churn.
-   *   micro    → step--2
-   *   small    → step--1
-   *   body     → 17px fixed (§3.2; step-0 is 16→18)
-   *   lead     → step-1
-   *   h3       → step-2
-   *   h2       → step-3
-   *   h1       → step-4
-   *   display  → step-5  (= §3.2's clamp(2.6rem, 1.7rem + 4.6vw, 6rem)) */
-  --text-micro: var(--step--2);
-  --text-small: var(--step--1);
+  --text-micro: 0.8125rem;
+  --text-small: 0.9375rem;
   --text-body: 1.0625rem;
-  --text-lead: var(--step-1);
-  --text-h3: var(--step-2);
-  --text-h2: var(--step-3);
-  --text-h1: var(--step-4);
-  --text-display: var(--step-5);
+  --text-lead: clamp(1.1875rem, 1.62vw, 1.5rem);
+  --text-h3: 1.375rem;
+  --text-h2: clamp(1.75rem, 3.5vw, 3rem);
+  --text-h1: clamp(2.5rem, 5.6vw, 5.25rem);        /* titles of named things */
+  --text-display: clamp(3.25rem, 10vw, 9.5rem);    /* index page titles */
 
-  /* ---- Radii -----------------------------------------------------------
-   * 2px everywhere (the cap is 4px). No pills. */
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
+  /* Nothing is rounded. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
 
-  /* ---- Motion ----------------------------------------------------------
-   * One easing curve for CSS transitions (hover colour, focus). */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Non-@theme custom properties: the Oddhalls ladders (rebuild-plan §3.2),
- * copied verbatim from oddhalls.janpaulfernandez.com's served :root. Plain
- * custom properties — no utility namespace, never tree-shaken. */
 :root {
-  /* Type steps */
-  --step--2: clamp(.72rem, .7rem + .1vw, .78rem);
-  --step--1: clamp(.82rem, .8rem + .12vw, .9rem);
-  --step-0: clamp(1rem, .96rem + .2vw, 1.125rem);
-  --step-1: clamp(1.17rem, 1.08rem + .42vw, 1.42rem);
-  --step-2: clamp(1.4rem, 1.22rem + .9vw, 1.95rem);
-  --step-3: clamp(1.75rem, 1.4rem + 1.75vw, 2.9rem);
-  --step-4: clamp(2.2rem, 1.6rem + 3vw, 4.1rem);
-  --step-5: clamp(2.6rem, 1.7rem + 4.6vw, 6rem);
-
-  /* Space steps — .section / .shell rhythm */
-  --space-3xs: clamp(.25rem, .23rem + .1vw, .31rem);
-  --space-2xs: clamp(.5rem, .46rem + .2vw, .62rem);
-  --space-xs: clamp(.75rem, .7rem + .25vw, .94rem);
-  --space-s: clamp(1rem, .93rem + .35vw, 1.25rem);
-  --space-m: clamp(1.5rem, 1.39rem + .55vw, 1.88rem);
-  --space-l: clamp(2rem, 1.85rem + .75vw, 2.5rem);
-  --space-xl: clamp(3rem, 2.6rem + 2vw, 4.5rem);
-  --space-2xl: clamp(4rem, 3.2rem + 4vw, 7rem);
-  --space-3xl: clamp(5.5rem, 4rem + 7.5vw, 11rem);
-
-  --measure: 38rem;                     /* ≈ 68ch at 17px Inter */
-  --line: var(--color-blue-200);        /* the hairline — the only surface */
-  --shell-x: clamp(1.25rem, 0.6rem + 2.6vw, 2.5rem);
+  --measure: 40rem;                       /* about 64ch of Newsreader at 20px */
+  --line: var(--color-fatigue-200);       /* hairline between rows */
+  --gutter: 24px;
+  /* Page margin, and the margin plus whatever is left over past 1440px. */
+  --margin: clamp(20px, 4vw, 56px);
+  --edge: max(var(--margin), calc((100vw - 1440px) / 2 + var(--margin)));
 }
 
 @layer base {
@@ -143,66 +113,48 @@
   }
 
   body {
+    position: relative;             /* the crop marks frame the whole page */
     background-color: var(--color-paper);
-    color: var(--color-ink-900);
+    color: var(--color-ink);
     font-family: var(--font-body);
+    font-optical-sizing: auto;
     font-size: var(--text-body);
-    font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
 
   ::selection {
-    background-color: var(--color-blue-100);
-    color: var(--color-ink-900);
+    background-color: var(--color-pollen);
+    color: var(--color-ink);
   }
 
   h1, h2, h3, h4 {
-    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-weight: 600;
     line-height: 1.1;
     text-wrap: balance;
   }
-  h1, h2 {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-  h3, h4 {
-    font-family: var(--font-body);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  h1 { font-size: var(--text-h1); }
+  h1, h2 { font-stretch: 86%; letter-spacing: -0.016em; }
+  h3, h4 { letter-spacing: -0.01em; }
+  h1 { font-size: var(--text-h1); line-height: 1; }
   h2 { font-size: var(--text-h2); }
   h3 { font-size: var(--text-h3); line-height: 1.2; }
   h4 { font-size: var(--text-body); }
 
-  h1 em, h2 em, h3 em { font-style: italic; }
-
   small { font-size: var(--text-small); }
 
-  a {
-    color: var(--color-red-700);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    transition: color 0.22s var(--ease-out-quint), opacity 0.22s var(--ease-out-quint);
-  }
+  button { cursor: pointer; }
 
   :focus-visible {
-    outline: 2px solid var(--color-red-700);
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline: 2px solid var(--color-fatigue-700);
+    outline-offset: 4px;
   }
-  /* The global rule above covers everything; nothing needs its own ring. */
-  :focus:not(:focus-visible) { outline: none; }
 
   [id] { scroll-margin-top: 2rem; }
 
-  img, svg, video { display: block; max-width: 100%; }
+  img, svg, video, canvas { display: block; max-width: 100%; }
 }
 
 /* ----------------------------------------------------------------------------
@@ -221,362 +173,306 @@
 
 @layer components {
 
-/* The `.js` contract. A blocking inline script in <head> adds `js` to <html>
- * before first paint. Any hidden resting state (a collapsed control, an
- * unopened viewer) must sit behind a `.js` ancestor selector, so a page whose
- * scripts are blocked, broken or still loading renders fully usable. No rule
- * needs it yet; the Phase 35 gallery controls will. */
+/* The `.js` contract. An inline script in <head> adds `js` to <html> before
+ * first paint and takes it away again if the bundle never arrives. Any hidden
+ * resting state sits behind a `.js` ancestor, so the page reads complete with
+ * scripts blocked. */
 
 /* ============================================================================
- * SHELL
+ * PAGE: one margin, twelve columns, rules that open sections
  * ========================================================================= */
 
-/* One horizontal rhythm for every page. Full-bleed sections opt out by
- * sitting outside it; nothing else should invent its own gutter. */
-.shell {
-  width: 100%;
-  max-width: 84rem;             /* 1344 */
-  margin-inline: auto;
-  padding-inline: var(--shell-x);
-}
-/* Article column (58rem). Leaves room for tables and diagrams; the reading
- * measure itself is set on .prose. */
-.shell-narrow {
-  width: 100%;
-  max-width: 58rem;
-  margin-inline: auto;
-  padding-inline: var(--shell-x);
+.shell { width: 100%; padding-inline: var(--edge); }
+.cols {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
 }
 
-/* Vertical rhythm. .section opens a new argument (pair it with
- * .section-ruled); a bare .section-tight continues the one before it. */
-.section { padding-block: var(--space-2xl); }
-.section-tight { padding-block: var(--space-xl); }
+/* A section opens with one ink rule: `.sec` for the space, then `.sec-top`
+ * (heading left, link right) or `.rule` inside the shell. */
+.sec { margin-top: clamp(96px, 12vw, 184px); }
+.rule, .sec-top { border-top: 1px solid var(--color-ink); }
+.sec-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 14px;
+}
+/* The small section heading: "Thoughts", "Now". */
+.sec-title { font-size: var(--text-h3); font-stretch: normal; letter-spacing: -0.01em; line-height: 1.5; }
+/* The large one: "Projects". */
+.sec-title-big {
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-weight: 700;
+  font-stretch: 84%;
+  letter-spacing: -0.014em;
+  line-height: 0.9;
+  margin-left: -0.04em;
+}
 
-/* A rule where the argument turns, not at every interval. */
-.section-ruled { border-top: 1px solid var(--line); }
+/* A dense page (Work with me, the program, Colophon, Sitemap) is set like a
+ * programme sheet: `<section class="part cols">`, one ink rule, the heading on
+ * columns 1-3 and `.part-body` on 4-12, which hands its nine columns on. */
+.part {
+  align-items: baseline;
+  margin-top: clamp(64px, 7.5vw, 112px);
+  padding-top: 14px;
+  border-top: 1px solid var(--color-ink);
+}
+.part > h2 { grid-column: 1 / 4; padding-right: 12px; }
+.part-body { grid-column: 4 / 13; display: grid; grid-template-columns: subgrid; }
+.part-body > * { grid-column: 1 / -1; }
+/* The last one: a statement across, then the page's one button. */
+.part.cta { padding-top: clamp(24px, 2.6vw, 40px); row-gap: clamp(28px, 3vw, 44px); }
+.part.cta > * { grid-column: 1 / -1; }
 
 /* ============================================================================
- * TYPE PRIMITIVES
+ * TYPE
  * ========================================================================= */
 
-/* The hero statement. One per page, at most. */
-.display {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
+/* h1 of an index page: THOUGHTS, PROJECTS. */
+.page-title {
   font-size: var(--text-display);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--color-ink-900);
-  text-wrap: balance;
-  margin: 0;
+  font-weight: 700;
+  font-stretch: 84%;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+  line-height: 0.9;
+  margin: clamp(40px, 6vw, 88px) 0 clamp(40px, 6vw, 88px) -0.028em;
 }
-
-/* The section-opening line, at heading scale. */
+/* h1 of a thing with its own name: an essay, a project, a set, a tier. */
+.display { font-size: var(--text-h1); line-height: 1; margin: 0; }
+/* Its place at the head of a page, over columns 1-10. */
+.masthead { padding-block: clamp(40px, 6vw, 88px) clamp(36px, 4.4vw, 64px); }
+.masthead .display { grid-column: 1 / 11; }
+.masthead .who { grid-column: 1 / 8; margin-top: clamp(20px, 2.2vw, 32px); }
+.masthead .meta {
+  grid-column: 1 / 11;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 24px;
+  margin-top: clamp(18px, 1.8vw, 26px);
+}
 .statement-sm {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
   font-size: var(--text-h2);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--color-ink-900);
+  font-weight: 600;
+  font-stretch: 86%;
+  letter-spacing: -0.016em;
+  line-height: 1.05;
   margin: 0;
 }
 
-/* Standfirst / hero sub-paragraph — secondary reading copy, not metadata. */
-.lead {
+/* Set type. A line in `<span class="ln"><span>…</span></span>` rises out of
+ * its own mask on the first view of a page in a session (scripts/proof.ts). */
+.ln {
+  display: inline-block;
+  overflow: clip;
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+  vertical-align: top;
+}
+.ln > span { display: inline-block; }
+.settype .ln > span { visibility: hidden; }
+
+/* The intro beside or under an h1. */
+.who {
   font-size: var(--text-lead);
-  line-height: 1.55;
-  color: var(--color-ink-600);
-  max-width: 40ch;
+  line-height: 1.32;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
 }
+/* Under an index title: the intro on columns 1-5. */
+.page-title + .cols .who { grid-column: 1 / 6; max-width: 40ch; }
+.page-title:has(+ .cols > .who) { margin-bottom: clamp(24px, 3vw, 44px); }
+.subtext { color: var(--color-ink-600); }
 
-/* Descriptive subtext — the sentence under a title. Body size, ink-600:
- * reading material, never the metadata tier. */
-.subtext {
-  font-size: var(--text-body);
-  line-height: 1.6;
-  color: var(--color-ink-600);
-}
-
-/* Section label. Mono, uppercase, with a hairline running to the right edge. */
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;           /* 12 */
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--color-ink-400);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.kicker::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background-color: var(--line);
-}
-
-/* Mono metadata — dates, counters, code-ish labels. */
+/* Dates, years, folios, captions. */
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.8125rem;         /* 13 */
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-micro);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
   color: var(--color-ink-400);
 }
-.mono-micro {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;           /* 12 */
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-400);
-}
+.cap { margin-top: 12px; }
+.cap a { color: var(--color-ink-600); }
 
 /* ============================================================================
- * SURFACES — a hairline is the only surface
+ * LINKS AND BUTTONS
  * ========================================================================= */
 
-/* A block marked by one hairline above it. */
-.card {
-  position: relative;
-  border-top: 1px solid var(--line);
-  transition: border-color 0.22s var(--ease-out-quint);
+/* Marker: pollen swiped under the words, left to right. Never on ink-400 text.
+ * It paints in the content box, so a link can carry padding for its hit area. */
+.mk {
+  background: linear-gradient(var(--color-pollen), var(--color-pollen)) 0 88% / 0 0.42em no-repeat content-box;
+  transition: background-size 0.24s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-a.card { color: inherit; text-decoration: none; }
-a.card:hover, .card-interactive:hover { border-top-color: var(--color-ink-400); }
-
-/* A bounded block — one hairline box, no fill. */
-.panel { border: 1px solid var(--line); }
-
-/* The one tinted block, at most once per page. Inside it, secondary copy is
- * ink-600, not ink-400 (the tightest pair). */
-.panel-tint {
-  background-color: var(--color-blue-100);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: var(--space-m);
+a:focus-visible .mk, a.mk:focus-visible { background-size: 100% 0.42em; }
+@media (hover: hover) {
+  a:hover .mk, a.mk:hover { background-size: 100% 0.42em; }
 }
 
-/* The portrait (Home hero, About head). One source file, src/assets/paul.webp
- * (2:3); the 4:5 crop is CSS, keeping the face in the upper third. In colour,
- * at rest: no grayscale, no hover transition. */
-.portrait {
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+.link {
+  color: var(--color-fatigue-700);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
-.portrait img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 18%;
-}
-
-/* Label chip — topic tags, tool names. `.chip` is the same look on a filter
- * <button> (Thoughts topics, Projects kinds); aria-pressed carries its state. */
-.tag, .chip {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--color-ink-600);
-  text-decoration: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 0.375rem 0.625rem;
-  white-space: nowrap;
-  transition: color 0.22s var(--ease-out-quint), border-color 0.22s var(--ease-out-quint);
-}
-a.tag:hover {
-  color: var(--color-ink-900);
-  border-color: var(--color-ink-400);
-}
-.chip { cursor: pointer; background: transparent; }
-/* The selected filter chip is a red fill carrying ink-900 (5.0:1). */
-.tag[data-active="true"], .chip[aria-pressed="true"] {
-  color: var(--color-ink-900);
-  background-color: var(--color-red-500);
-  border-color: var(--color-red-500);
-}
-
-/* ============================================================================
- * BUTTONS
- * ========================================================================= */
+.link:hover { color: var(--color-ink); }
+/* Taller to the finger without moving the line it sits on. */
+.hit { padding-block: 0.7em; margin-block: -0.7em; }
+.mono .hit { padding-block: 1.1em; margin-block: -1.1em; }
 
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: 500;
-  line-height: 1;
-  text-decoration: none;
-  padding: 0.8125rem 1.25rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.22s var(--ease-out-quint), color 0.22s var(--ease-out-quint), border-color 0.22s var(--ease-out-quint);
-}
-
-/* The one red fill. ink-900 on red-500 is 5.0:1 — never white on red. */
-.btn-primary {
-  background-color: var(--color-red-500);
-  border-color: var(--color-red-500);
-  color: var(--color-ink-900);
-}
-.btn-primary:hover { border-color: var(--color-ink-900); }
-
-.btn-ghost {
-  border-color: var(--line);
-  color: var(--color-ink-900);
-}
-.btn-ghost:hover { border-color: var(--color-ink-400); }
-
-/* Text link that ends in an arrow. The arrow travels on hover; the label does
- * not, so the hit target never shifts under the cursor. */
-.link-arrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--color-ink-600);
-  text-decoration: none;
-}
-.link-arrow:hover { color: var(--color-red-700); }
-.link-arrow::after {
-  content: '→';
-  transition: transform 0.3s var(--ease-out-quint);
-}
-.link-arrow:hover::after { transform: translateX(0.25rem); }
-
-/* Inline prose link. */
-.link {
-  color: var(--color-red-700);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, var(--color-red-700) 40%, transparent);
-}
-.link:hover {
-  color: var(--color-ink-900);
-  text-decoration-color: var(--color-ink-900);
-}
-
-/* ============================================================================
- * ROW LISTS — the index pattern (thoughts, projects, topics)
- * ========================================================================= */
-
-.rows { list-style: none; margin: 0; padding: 0; }
-.rows > li { border-bottom: 1px solid var(--line); }
-
-.row-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: var(--space-m) 0;
-  min-height: 3.5rem;
-  color: var(--color-ink-900);
-  text-decoration: none;
-  isolation: isolate;
-}
-/* A row is a line in an index; hovering underlines its title, nothing moves. */
-.row-link:hover .row-title {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
-}
-
-.row-title {
-  font-family: var(--font-body);
-  font-size: var(--text-h3);
+  display: inline-block;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.5;
+  transition: transform 0.12s, background-color 0.12s;
+}
+/* The one green fill on a page. White on it is 6.2:1, 10.4:1 on hover. */
+.btn-primary {
+  background-color: var(--color-fatigue);
+  color: var(--color-paper);
+  font-size: 1.1875rem;
+  padding: 17px 26px 18px;
+}
+.btn-primary:hover { background-color: var(--color-fatigue-700); }
+.btn-primary:active { transform: translateY(2px); }
+
+/* How a page ends: the button, then the address. */
+.page-close { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px; }
+.mail {
+  font-size: clamp(1.1875rem, 2vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
-.row-meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  color: var(--color-ink-400);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  transition: color 0.22s var(--ease-out-quint);
+/* Filters are plain words; the active one is underlined in ink. */
+.chip { color: var(--color-ink-600); white-space: nowrap; }
+.chip { padding-block: 0.5rem; margin-right: 1rem; }
+/* A row of them over a list. Without scripts it would be dead buttons, so it
+ * only shows under `.js`; every entry is on the page either way. */
+.filters { display: none; flex-wrap: wrap; gap: 0 clamp(20px, 2vw, 28px); margin-top: clamp(28px, 3vw, 44px); }
+.js .filters { display: flex; }
+.filters .chip { margin-right: 0; padding-block: 0.6rem; }
+/* The ink rule that opens an index list, under the filters. */
+.index-list { border-top: 1px solid var(--color-ink); margin-top: clamp(28px, 3vw, 44px); }
+.js .filters ~ .index-list, .back + .index-list { margin-top: 16px; }
+.chip:hover { color: var(--color-ink); }
+.chip[aria-pressed="true"] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
 }
-.row-link:hover .row-meta { color: var(--color-ink-600); }
 
 /* ============================================================================
- * TIMELINE RAIL — the career timeline on /about
+ * PHOTOGRAPHS: dither and develop (scripts/develop.ts)
+ *
+ * The image is the real photograph. The canvas laid over it is the dither, and
+ * the image stays hidden until the canvas is ready so colour never flashes.
  * ========================================================================= */
 
-.rail { position: relative; }
-.rail::before {
-  content: '';
+.dev { position: relative; display: block; width: 100%; overflow: hidden; background: var(--color-paper); }
+.dev img { width: 100%; height: 100%; object-fit: cover; }
+.dev canvas {
   position: absolute;
-  left: 0.1875rem;
-  top: 0.625rem;
-  bottom: 0.625rem;
-  width: 1px;
-  background-color: var(--line);
-}
-.rail-item { position: relative; padding-left: 2rem; padding-bottom: 3rem; }
-.rail-item:last-child { padding-bottom: 0; }
-.rail-item::before {
-  content: '';
-  position: absolute;
+  top: 0;
   left: 0;
-  top: 0.5rem;
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background-color: var(--color-blue-200);
+  max-width: none;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
-/* All career nodes are blue-200. The one red rail dot (§3.1) belongs to /now,
- * which draws its own .tl rail; this rail is About's career timeline. */
+.dev[aria-disabled="true"] { cursor: default; }
+.js .dev:not(.ready) img { visibility: hidden; }
 
-.rail-date {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--color-ink-400);
-  font-variant-numeric: tabular-nums;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  margin-bottom: 0.5rem;
+/* ============================================================================
+ * LISTS
+ * ========================================================================= */
+
+/* Essays: large titles, date at the right edge, a hairline between rows. The
+ * padding is on the link, so the whole row is the target. */
+.essays { margin-top: clamp(28px, 3.4vw, 52px); }
+.essays li + li { border-top: 1px solid var(--line); }
+.essays a { align-items: baseline; padding-block: clamp(22px, 2.2vw, 34px); }
+.essays li:first-child a { padding-top: 0; }
+.essays li:last-child a { padding-bottom: 0; }
+.essays .t {
+  grid-column: 1 / 10;
+  font-size: clamp(1.75rem, 4.35vw, 4.25rem);
+  font-weight: 600;
+  font-stretch: 86%;
+  letter-spacing: -0.016em;
+  line-height: 1.02;
+  text-wrap: balance;
 }
+.essays time { grid-column: 11 / 13; text-align: right; }
 
-@media (min-width: 768px) {
-  .rail:not(.rail-compact)::before { left: 8.6875rem; }
-  .rail:not(.rail-compact) .rail-item { padding-left: 10.5rem; }
-  .rail:not(.rail-compact) .rail-item::before { left: 8.5rem; }
-  .rail:not(.rail-compact) .rail-date {
-    position: absolute;
-    left: 0;
-    top: 0.3125rem;
-    width: 7.5rem;
-    text-align: right;
-    margin-bottom: 0;
-  }
+/* A project with a picture (ProjectFeature.astro). */
+.feature { position: relative; }
+.feature .txt { grid-column: 1 / 5; padding-right: 20px; }
+.feature .t {
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+  font-stretch: 88%;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-block: 0.18em 0.4em;
 }
+.feature .shot { grid-column: 5 / 13; }
 
-.rail-compact .rail-item { padding-bottom: 2.25rem; }
+/* Ledger: a row without a picture (LedgerRow.astro). */
+.led li { position: relative; border-top: 1px solid var(--line); }
+.led .row { padding-block: 26px 30px; align-items: baseline; }
+.led .y { grid-column: 1 / 2; }
+.led .t {
+  grid-column: 2 / 5;
+  font-size: 1.75rem;
+  font-stretch: 88%;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.led .subtext { grid-column: 5 / 11; max-width: 60ch; }
+.led .has-kind .subtext { grid-column: 5 / 10; }
+.led .kind { grid-column: 11 / 13; text-align: right; }
+/* Straight under a section's ink rule: no second line. */
+.sec-top + .led { margin-top: 12px; }
+.sec-top + .led li:first-child { border-top: 0; }
+
+/* The heading's link covers its whole row, so its name is only the title. */
+.stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+
+/* Rows inside a `.part-body`: a name on its first three columns, the words on
+ * the next six. Works on a <ul>, an <ol> or a <dl> of <div>s. */
+.rows, .rows > * { display: grid; grid-template-columns: subgrid; }
+.rows > * { grid-column: 1 / -1; align-items: baseline; padding-block: 20px 22px; }
+.rows > * + * { border-top: 1px solid var(--line); }
+.rows > :first-child { padding-top: 0; }
+.rows > :last-child { padding-bottom: 0; }
+.rows > * > * { grid-column: 4 / 10; max-width: 60ch; }
+.rows > * > :first-child { grid-column: 1 / 4; padding-right: 12px; }
+
+.ticks { padding-left: 1.125rem; list-style: square; }
+.ticks li + li { margin-top: 0.5rem; }
+.ticks li::marker { color: var(--color-ink-400); }
+
+@media (max-width: 820px) {
+  .essays .t { grid-column: 1 / -1; font-size: clamp(1.875rem, 8.4vw, 3rem); }
+  .essays time { grid-column: 1 / -1; text-align: left; margin-top: 8px; }
+  .feature .cols { row-gap: 22px; }
+  .feature .txt { grid-column: 1 / -1; grid-row: 2; padding: 0; }
+  .feature .shot { grid-column: 1 / -1; margin-right: calc(var(--edge) * -1); }
+  .led .y, .led .t, .led .subtext, .led .has-kind .subtext { grid-column: 1 / -1; }
+  .led .has-kind .y { grid-column: 1 / 7; }
+  .led .kind { grid-column: 7 / -1; grid-row: 1; }
+  .masthead .display, .masthead .who, .masthead .meta, .page-title + .cols .who { grid-column: 1 / -1; }
+  .led .t { margin: 0.1em 0 0.35em; }
+  .part > h2, .part-body, .rows > * > *, .rows > * > :first-child { grid-column: 1 / -1; }
+  .part > h2 { margin-bottom: 18px; }
+  .rows > * > * + * { margin-top: 8px; }
+}
 
 /* ============================================================================
  * PROSE — article body
@@ -584,17 +480,18 @@ a.tag:hover {
 
 .prose {
   max-width: var(--measure);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
+  font-family: var(--font-reading);
+  font-size: 1.25rem;
   line-height: 1.6;
-  color: var(--color-ink-900);
+  color: var(--color-ink);
+  overflow-wrap: break-word;      /* bare URLs on a phone */
 }
 /* Flow spacing, not per-element margins: one gap between siblings, owned in
  * one place. Both rules are specificity (0,1,0) so source order decides — the
  * reset must come first. */
 .prose > * { margin-block: 0; }
 .prose > * + * { margin-top: 1.5em; }
-.prose strong { color: var(--color-ink-900); font-weight: 600; }
+.prose strong { color: var(--color-ink); font-weight: 600; }
 .prose em { font-style: italic; }
 
 .prose h2 {
@@ -609,18 +506,20 @@ a.tag:hover {
   margin-top: 1.75em;
   margin-bottom: 0;
 }
+.prose h4 { margin-top: 2em; }
 .prose h2 + *, .prose h3 + * { margin-top: 0.75em; }
+.prose h4 + * { margin-top: 0.4em; }
 
-.prose a:not(.tag):not(.btn) {
-  color: var(--color-red-700);
+.prose a:not(.btn) {
+  color: var(--color-fatigue-700);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, var(--color-red-700) 40%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--color-fatigue-700) 40%, transparent);
 }
-.prose a:not(.tag):not(.btn):hover {
-  color: var(--color-ink-900);
-  text-decoration-color: var(--color-ink-900);
+.prose a:not(.btn):hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-ink);
 }
 
 .prose ul, .prose ol {
@@ -642,14 +541,14 @@ a.tag:hover {
 .prose code, .prose kbd {
   font-family: var(--font-mono);
   font-size: 0.9em;
-  background-color: var(--color-blue-100);
-  color: var(--color-ink-900);
+  background-color: var(--color-fatigue-100);
+  color: var(--color-ink);
   padding: 0.15em 0.4em;
   border-radius: var(--radius-sm);
 }
 .prose pre {
-  background-color: var(--color-blue-100);
-  color: var(--color-ink-900);
+  background-color: var(--color-fatigue-100);
+  color: var(--color-ink);
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -672,29 +571,41 @@ a.tag:hover {
 .prose figure { margin: 0; }
 .prose figcaption {
   font-family: var(--font-mono);
-  font-size: var(--text-small);
+  font-size: var(--text-micro);
   color: var(--color-ink-600);
   margin-top: 0.75rem;
   line-height: 1.5;
 }
 
+/* Tables are ledgers: hairlines between rows, no box. */
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-small);
-  line-height: 1.5;
-  display: block;
-  overflow-x: auto;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.45;
 }
 .prose th, .prose td {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
+  padding: 0.875rem 1.5rem 0.875rem 0;
+  border-top: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 .prose th {
-  font-weight: 600;
-  color: var(--color-ink-900);
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-400);
+}
+.prose td { color: var(--color-ink-600); }
+.prose td:first-child { color: var(--color-ink); font-weight: 600; }
+.prose td strong { font-weight: inherit; }
+/* Sideways scroll on a phone rather than columns one word wide. */
+@media (max-width: 820px) {
+  .prose table { display: block; overflow-x: auto; }
+  .prose th, .prose td { min-width: 8.5rem; }
 }
 
 /* Heading anchors (rehype-autolink-headings in astro.config.mjs, appended).
@@ -712,13 +623,13 @@ h2:hover .anchor-link,
 h3:hover .anchor-link,
 h4:hover .anchor-link,
 .anchor-link:focus-visible { opacity: 1; }
-.anchor-link:hover { color: var(--color-ink-900); }
+.anchor-link:hover { color: var(--color-ink); }
 
 /* ============================================================================
  * DISCLOSURE LIST — the FAQ pattern. Native <details>.
  * ========================================================================= */
 
-.faq { border-bottom: 1px solid var(--line); }
+.faq + .faq { border-top: 1px solid var(--line); }
 .faq summary {
   display: flex;
   align-items: baseline;
@@ -730,9 +641,11 @@ h4:hover .anchor-link,
   font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: 600;
-  color: var(--color-ink-900);
+  color: var(--color-ink);
 }
+.faq:first-child summary { padding-top: 0; }
 .faq summary::-webkit-details-marker { display: none; }
+.faqs { max-width: 46rem; }
 .faq-mark {
   flex-shrink: 0;
   color: var(--color-ink-400);
@@ -749,40 +662,40 @@ h4:hover .anchor-link,
 }
 
 /* ============================================================================
- * DATA TABLE — the program tier and bundle tables (Phase 32). Ruled rows, no
- * fills. The wrapper scrolls sideways on narrow screens instead of reflowing.
+ * DATA TABLE: the program's tiers and bundles. Ruled rows at reading size. On
+ * a phone each row stacks and every cell carries its column's name. The
+ * tables have explicit roles, because `display` on table parts drops them.
  * ========================================================================= */
 
-/* position: relative keeps the .sr-only caption and header text (absolutely
- * positioned) inside the scroll box; without it they escape and widen the page. */
-.table-wrap { position: relative; overflow-x: auto; }
-.data-table {
-  width: 100%;
-  min-width: 40rem;
-  border-collapse: collapse;
-  font-size: var(--text-body);
-  line-height: 1.5;
-  text-align: left;
-}
-.data-table th,
-.data-table td {
-  padding: 1rem 1.5rem 1rem 0;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-.data-table th:last-child,
-.data-table td:last-child { padding-right: 0; }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; }
+.data-table th, .data-table td { padding: 20px 24px 22px 0; vertical-align: baseline; }
+.data-table tbody tr { border-top: 1px solid var(--line); }
 .data-table thead th {
+  padding-block: 0 12px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--text-micro);
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   color: var(--color-ink-400);
-  padding-top: 0;
 }
-.data-table tbody th { font-weight: 600; color: var(--color-ink-900); }
+.data-table tbody th { font-size: var(--text-h3); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
 .data-table td { color: var(--color-ink-600); }
+@media (max-width: 820px) {
+  .data-table, .data-table tbody, .data-table tr, .data-table tbody th, .data-table td { display: block; }
+  .data-table thead { display: none; }
+  .data-table tbody tr { padding-block: 20px 22px; }
+  .data-table tbody tr:first-child { border-top: 0; padding-top: 0; }
+  .data-table tbody th, .data-table td { padding: 0; }
+  .data-table td { margin-top: 10px; }
+  .data-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.02em;
+    color: var(--color-ink-400);
+  }
+}
 
 /* ============================================================================
  * FORM FIELDS — the enquiry forms
@@ -790,53 +703,41 @@ h4:hover .anchor-link,
 
 .field-label {
   display: block;
-  margin-bottom: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  font-size: var(--text-micro);
+  letter-spacing: 0.02em;
   color: var(--color-ink-600);
 }
 .field {
+  display: block;
   width: 100%;
-  padding: 0.875rem 1rem;
-  background-color: var(--color-paper);
-  border: 1px solid var(--color-blue-200);
-  border-radius: var(--radius-sm);
-  color: var(--color-ink-900);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  transition: border-color 0.22s var(--ease-out-quint);
+  padding: 8px 0 11px;
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  color: var(--color-ink);
+  font-size: 1.1875rem;
 }
-.field::placeholder { color: var(--color-ink-400); }
-.field:hover { border-color: var(--color-ink-400); }
-.field:focus { border-color: var(--color-red-700); }
+.field:focus-visible { outline-offset: 2px; }
 textarea.field { resize: vertical; min-height: 8rem; }
 /* Keep the platform arrow on <select>: drawing a chevron is a kit's job. */
-select.field {
-  appearance: auto;
-  color-scheme: light;
-  cursor: pointer;
-}
+select.field { appearance: auto; color-scheme: light; cursor: pointer; }
 
 /* ============================================================================
  * SKIP LINK
  * ========================================================================= */
 
 .skip-link {
-  position: fixed;
+  position: absolute;
   left: 1rem;
-  top: -4rem;
+  top: 1rem;
   z-index: 200;
-  background-color: var(--color-ink-900);
-  color: var(--color-paper);
-  text-decoration: none;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   padding: 0.75rem 1.25rem;
-  border-radius: var(--radius-sm);
-  font-weight: 500;
-  transition: top 0.22s var(--ease-out-quint);
+  font-weight: 600;
 }
-.skip-link:focus { top: 1rem; }
+.skip-link:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 
 } /* end @layer components */
 

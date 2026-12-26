@@ -19,7 +19,6 @@ const { post, headings, relatedPosts, prevPost, nextPost } = Astro.props;
 const { title, excerpt, publishedDate, updatedDate, type, cover, coverAlt, topics } = post.data;
 
 const wordCount = post.body ? post.body.split(/\s+/).filter(Boolean).length : 0;
-const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
 const h2s = headings.filter((h) => h.depth === 2);
 const showToc = h2s.length >= 2;
@@ -52,199 +51,141 @@ const breadcrumbsSchema = breadcrumbs([
   { name: 'Thoughts', url: '/thoughts/' },
   { name: title, url: `/thoughts/${post.id}/` },
 ]);
+
+// The next essay closes the page at full size and the previous one is a row
+// under it. The newest essay has no next, so the previous one takes its place.
+const onward = nextPost ?? prevPost;
+const back = nextPost ? prevPost : null;
 ---
 
 <BaseLayout title={title} description={excerpt} ogImage={shareImage} type="article">
   <JsonLd slot="head" data={[blogPostSchema, breadcrumbsSchema, person()]} />
 
-  <article>
-    {/* The masthead runs at page width; everything below it drops into the
-        reading column, so the title can breathe without the body doing the
-        same. */}
-    <header class="page-head">
-      <div class="shell-narrow">
-        <a href="/thoughts/" class="mono text-ink-400 no-underline hover:text-ink-900">
-          ← Thoughts
-        </a>
-
-        <h1 class="mt-6 text-h1">{title}</h1>
-
-        {excerpt && (
-          <p class="lead mt-6 max-w-none text-ink-900">
-            {excerpt}
-          </p>
-        )}
-
-        <div
-          class="mt-8 pt-6 border-t border-[var(--line)] flex flex-wrap items-center gap-x-4 gap-y-2 mono text-small text-ink-400"
-        >
-          <span class="uppercase tracking-widest text-micro">{type}</span>
-          <span aria-hidden="true">/</span>
-          <span>
-            By <a href="/about/" rel="author" class="link">Paul Fernandez</a>
-          </span>
-          <span aria-hidden="true">/</span>
-          <time datetime={publishedDate}>{formatDate(publishedDate)}</time>
-          {updatedDate && (
-            <>
-              <span aria-hidden="true">/</span>
-              <span>Updated {formatDate(updatedDate)}</span>
-            </>
-          )}
-          <span aria-hidden="true">/</span>
-          <span>{readingTime} min</span>
-        </div>
-
-        {topics && topics.length > 0 && (
-          <ul class="mt-6 list-none m-0 p-0 flex flex-wrap gap-2">
-            {topics.map((topic) => (
-              <li>
-                <a href={`/topics/${topic}/`} class="tag">{topic}</a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+  <article class="shell">
+    <header class="masthead cols">
+      <h1 class="display"><span class="ln"><span>{title}</span></span></h1>
+      <p class="meta">
+        <time class="mono" datetime={publishedDate}>{formatDate(publishedDate)}</time>
+        {updatedDate && <span class="mono">Updated {formatDate(updatedDate)}</span>}
+        {topics?.map((topic) => <a href={`/topics/${topic}/`} class="link mk hit">{topic}</a>)}
+      </p>
+      {excerpt && <p class="who">{excerpt}</p>}
     </header>
 
     {/* A described cover is a real image-search entry; an undescribed one stays
         decorative (alt="") rather than repeating the h1 to a screen reader. */}
-    {cover && typeof cover !== 'string' && (
-      <figure class="shell mb-16">
+    {cover && (
+      <button type="button" class="dev cover" data-dev="whole" data-key={post.id} data-gamma=".65">
+        <span class="sr-only">Develop the photograph.</span>
         <Image
           src={cover}
           alt={coverAlt ?? ''}
-          widths={[800, 1200, 1600]}
-          sizes="(min-width: 84rem) 80rem, 100vw"
-          class="w-full h-auto"
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 1440px) 1328px, 92vw"
           loading="eager"
           fetchpriority="high"
         />
-      </figure>
+      </button>
     )}
 
-    <div class="shell-narrow pb-24 md:pb-32">
+    <div class:list={['cols body', { rule: !cover }]}>
       {showToc && (
-        <details class="toc group">
-          <summary>
-            <span class="mono-micro">Table of contents</span>
-            <span class="toc-mark" aria-hidden="true"></span>
-          </summary>
-          <ol class="toc-list">
-            {h2s.map((h) => (
-              <li><a href={`#${h.slug}`}>{h.text}</a></li>
-            ))}
-          </ol>
-        </details>
+        <>
+          <details class="toc">
+            <summary>Table of contents</summary>
+            <ul>{h2s.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </details>
+          <nav class="rail" aria-label="Table of contents">
+            <ul>{h2s.map((h) => <li><a class="mk" href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </nav>
+        </>
       )}
-
-      <div class="prose mt-12">
+      <div class="prose">
         <slot />
       </div>
-
-      {(prevPost || nextPost) && (
-        <nav aria-label="Pagination" class="mt-20">
-          <ul class="rows border-t border-[var(--line)]">
-            {prevPost && (
-              <li>
-                <a href={`/thoughts/${prevPost.id}/`} class="row-link">
-                  <span class="row-title text-h3">{prevPost.data.title}</span>
-                  <span class="row-meta">← Previous</span>
-                </a>
-              </li>
-            )}
-            {nextPost && (
-              <li>
-                <a href={`/thoughts/${nextPost.id}/`} class="row-link">
-                  <span class="row-title text-h3">{nextPost.data.title}</span>
-                  <span class="row-meta">Next →</span>
-                </a>
-              </li>
-            )}
-          </ul>
-        </nav>
-      )}
-
-      {relatedPosts.length > 0 && (
-        <section class="mt-20">
-          <h2 class="kicker">Related</h2>
-          <ul class="rows mt-6">
-            {relatedPosts.map((rp) => (
-              <li>
-                <a href={`/thoughts/${rp.id}/`} class="row-link">
-                  <span class="row-title text-h3">{rp.data.title}</span>
-                  <time class="row-meta" datetime={rp.data.publishedDate}>
-                    {rp.data.publishedDate.slice(0, 4)}
-                  </time>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   </article>
+
+  <div class="sec shell">
+    {onward && (
+      <nav aria-label="Pagination">
+        <div class="sec-top">
+          <h2 class="sec-title">{nextPost ? 'Next' : 'Previous'}</h2>
+        </div>
+        <p class="display onward"><a href={`/thoughts/${onward.id}/`}><span class="mk">{onward.data.title}</span></a></p>
+        {back && (
+          <ul class="led essay-rows">
+            <li>
+              <div class="cols row has-kind">
+                <p class="mono y">{back.data.publishedDate.slice(0, 4)}</p>
+                <h3 class="t"><a href={`/thoughts/${back.id}/`} class="stretch"><span class="mk">{back.data.title}</span></a></h3>
+                <p class="mono kind">Previous</p>
+              </div>
+            </li>
+          </ul>
+        )}
+      </nav>
+    )}
+
+    {relatedPosts.length > 0 && (
+      <section class="related" aria-labelledby="related-heading">
+        <div class="sec-top">
+          <h2 id="related-heading" class="sec-title">Related</h2>
+        </div>
+        <ul class="led essay-rows">
+          {relatedPosts.map((rp) => (
+            <li>
+              <div class="cols row">
+                <p class="mono y">{rp.data.publishedDate.slice(0, 4)}</p>
+                <h3 class="t"><a href={`/thoughts/${rp.id}/`} class="stretch"><span class="mk">{rp.data.title}</span></a></h3>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
 </BaseLayout>
 
 <style>
-  .page-head {
-    padding-block: clamp(7rem, 5rem + 8vw, 10rem) clamp(2.5rem, 2rem + 3vw, 4rem);
-  }
+  .cover { aspect-ratio: 3 / 2; margin-bottom: clamp(48px, 5vw, 80px); }
+  .body { row-gap: 40px; }
+  .body.rule { padding-top: clamp(32px, 3.4vw, 52px); }
 
-  /* Reading measure. The container is .shell-narrow (58rem) so tables,
-   * diagrams, code and the blocks have room; running text is held to 38rem
-   * (≈ 68ch at 17px Inter). Scoped, so other .prose users keep their own. */
-  .prose { max-width: none; }
-  .prose > :global(p),
-  .prose > :global(ul),
-  .prose > :global(ol),
-  .prose > :global(blockquote),
-  .prose > :global(h2),
-  .prose > :global(h3),
-  .prose > :global(h4) { max-width: var(--measure); }
-  /* Markdown wraps a diagram in a bare <p>; that paragraph is a figure, not
-   * text, so it gets the container. */
-  .prose > :global(p:has(> img)) { max-width: none; }
+  /* Running text holds the measure on the title's left edge. Only pull quotes,
+   * tables and diagrams (text drawn at 1400px, unreadable at 640) run on to
+   * column 9. */
+  .prose { grid-column: 1 / 10; max-width: none; }
+  .prose > :global(*) { max-width: var(--measure); }
+  .prose > :global(:is(.pull-quote, table, p:has(> img[data-wide]))) { max-width: none; }
 
-  /* Table of contents. A <details>, not a scroll-spy sidebar — a rail beside
-   * the column would crowd the text or push it off-centre, and native
-   * <details> costs nothing. */
-  .toc {
-    border: 1px solid var(--color-blue-200);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
+  /* Contents: beside the text on wide screens, a <details> above it below. */
+  .rail {
+    grid-column: 10 / 13;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: 40px;
+    line-height: 1.35;
   }
-  .toc summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
-    list-style: none;
-    color: var(--color-ink-900);
-  }
-  .toc summary::-webkit-details-marker { display: none; }
-  /* State, not motion: the mark swaps glyph when the list opens. */
-  .toc-mark {
-    color: var(--color-ink-900);
-    font-size: 1.125rem;
-    line-height: 1;
-  }
-  .toc-mark::before { content: '+'; }
-  .toc[open] .toc-mark::before { content: '−'; }
+  .rail li + li { margin-top: 12px; }
+  .toc { display: none; }
 
-  .toc-list {
-    margin: 1.25rem 0 0.25rem;
-    padding-left: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    list-style: decimal;
-    font-size: var(--text-small);
+  .onward { margin-top: clamp(24px, 2.6vw, 40px); max-width: 84%; text-wrap: balance; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; letter-spacing: -0.016em; }
+  .onward + .led { margin-top: clamp(40px, 4.4vw, 64px); }
+  .related { margin-top: clamp(56px, 6vw, 88px); }
+
+  @media (min-width: 821px) {
+    .essay-rows .t { grid-column: 2 / 10; }
   }
-  .toc-list li::marker {
-    color: var(--color-ink-400);
-    font-family: var(--font-mono);
+  @media (max-width: 820px) {
+    .prose { grid-column: 1 / -1; }
+    .rail { display: none; }
+    .toc { display: block; grid-column: 1 / -1; }
+    .toc summary { padding-block: 10px; margin-block: -10px; font-weight: 600; cursor: pointer; }
+    .toc ul { margin-top: 18px; }
+    .toc li a { display: block; padding-block: 10px; line-height: 1.35; }
+    .onward { max-width: none; }
+    .cover { width: auto; margin-inline: calc(var(--edge) * -1); min-width: calc(100% + 2 * var(--edge)); }
   }
-  .toc-list a { color: var(--color-ink-900); }
-  .toc-list a:hover { color: var(--color-red-700); }
 </style>

@@ -3,7 +3,6 @@
 // NOT_FOUND body (with an internal region ID) for every mistyped URL.
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// The v3 IA, in nav order.
 const destinations = [
   { href: '/', label: 'Home' },
   { href: '/work-with-me/', label: 'Work with me' },
@@ -18,36 +17,32 @@ const destinations = [
 <BaseLayout title="Page not found" description="That page doesn't exist — here's the way back." noCanonical>
   <meta slot="head" name="robots" content="noindex" />
 
-  <section class="page-404">
-    <div class="shell">
-      <h1 class="display">
-        404
-      </h1>
-      <p class="lead mt-8">
+  <div class="shell">
+    <h1 class="page-title"><span class="ln"><span>404</span></span></h1>
+    <div class="cols">
+      <p class="who">
         Nothing here. Either I moved it and forgot to leave a note, or the link was wrong to begin with. The things that do exist:
       </p>
-
-      <nav aria-label="Suggested pages" class="mt-12 max-w-[var(--measure)]">
-        <ul class="rows border-t border-[var(--line)]">
-          {destinations.map((d) => (
-            <li>
-              <a href={d.href} class="row-link">
-                <span class="row-title">{d.label}</span>
-                <span class="row-meta">{d.href}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
-  </section>
+    <nav aria-label="Suggested pages">
+      <ul class="index-list">
+        {destinations.map((d) => (
+          <li><a href={d.href}><span class="mk">{d.label}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
 </BaseLayout>
 
 <style>
-  .page-404 {
-    display: flex;
-    align-items: center;
-    min-height: 70svh;
-    padding-block: clamp(8rem, 6rem + 8vw, 12rem) 6rem;
+  .index-list { padding-top: 18px; }
+  li a {
+    display: inline-block;
+    padding-block: 7px;
+    font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+    font-weight: 600;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
   }
 </style>

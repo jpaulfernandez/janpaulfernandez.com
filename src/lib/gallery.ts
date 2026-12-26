@@ -77,3 +77,39 @@ export function libraryOrder<I extends PhotoImage>(
   // order built above.
   return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
+
+export type SetRow = {
+  /** full 1-12 · pair 1-6 and 7-12 · right 5-12 · left 1-8 · half: one portrait on 1-6 */
+  kind: 'full' | 'pair' | 'right' | 'left' | 'half';
+  /** Indexes into the set's photos. */
+  photos: number[];
+};
+
+/**
+ * How a set page lays its photographs out: full, pair, right, left, repeating.
+ * A portrait frame never gets more than half the width; it steps in ahead of
+ * the slot, which then goes to the next photograph.
+ */
+export function setSequence(images: { width: number; height: number }[]): SetRow[] {
+  const slots = ['full', 'pair', 'right', 'left'] as const;
+  const tall = (i: number) => i < images.length && images[i].height > images[i].width;
+  const rows: SetRow[] = [];
+  let slot = 0;
+  for (let i = 0; i < images.length; ) {
+    const kind = slots[slot % slots.length];
+    if (kind === 'pair' && i + 1 < images.length) {
+      rows.push({ kind, photos: [i, i + 1] });
+      slot++;
+      i += 2;
+    } else if (tall(i) && tall(i + 1)) {
+      rows.push({ kind: 'pair', photos: [i, i + 1] });
+      i += 2;
+    } else if (tall(i)) {
+      rows.push({ kind: 'half', photos: [i++] });
+    } else {
+      rows.push({ kind: kind === 'pair' ? 'left' : kind, photos: [i++] });
+      slot++;
+    }
+  }
+  return rows;
+}

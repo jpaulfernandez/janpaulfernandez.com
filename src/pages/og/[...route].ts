@@ -93,29 +93,32 @@ export const { getStaticPaths, GET } = await OGImageRoute({
     return {
       title: pageData.title,
       description: pageData.description,
-      bgGradient: [[255, 255, 255]],       // paper is #FFFFFF
+      bgGradient: [[255, 255, 255]],       // paper #FFFFFF
       border: {
-        color: [255, 92, 52],              // red-500 is #FF5C34
+        color: [90, 102, 56],              // fatigue #5A6638
         width: 12,
         side: 'block-end'
       },
       padding: 60,
+      // The header cut of the monogram in ink, as a PNG: the canvas has no SVG.
+      logo: { path: './src/assets/logo/jpf-lily-og.png', size: [110] },
       font: {
         title: {
-          families: ['Fraunces'],
+          families: ['Bricolage Grotesque'],
           size: 60,
-          weight: 'Normal',
-          color: [53, 30, 40]              // ink-900
+          weight: 'Bold',
+          lineHeight: 1,
+          color: [5, 5, 23]                // ink #050517
         },
         description: {
-          families: ['Inter'],
+          families: ['Bricolage Grotesque'],
           size: 26,
-          color: [89, 76, 87]              // ink-600
+          color: [74, 74, 92]              // ink-600 #4A4A5C
         }
       },
+      // One variable file; the canvas reads its weight axis.
       fonts: [
-        './node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2',
-        './node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'
+        './node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2'
       ]
     };
   }

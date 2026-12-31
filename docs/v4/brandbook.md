@@ -70,12 +70,12 @@ Masters live in `docs/v4/logo/` (`jpf-lily.af`, `jpf-lily.svg`, `jpf-lily-two-in
 ## 6. Page furniture
 
 - **Grid:** 12 columns, 24px gutter, page margin `clamp(20px, 4vw, 56px)`, max width 1440px. Text blocks sit on columns 1–5 or 1–7; images take the rest. Asymmetry is the default, as in the reference.
-- **Crop marks:** four corner marks on the page frame, 1px `fatigue-200`, static.
-- **Folio:** bottom corner, mono, page number only, in nav order (`01` Home, `02` Projects, `03` Thoughts, `04` Gallery, `05` About, `06` Now, `07` Work with me). Child pages carry no folio. Crop marks hide at 820px and below.
+- **Crop marks:** two marks at the top corners of the page frame (the lily bed bleeds off the bottom), 1px `fatigue-200`, static.
+- **Folio:** in the footer line after the copyright, mono, page number only, in nav order (`01` Home, `02` Projects, `03` Thoughts, `04` Gallery, `05` About, `06` Now, `07` Work with me). Child pages carry no folio. Crop marks hide at 820px and below.
 - **Rules:** 1px `ink` to open a section, 1px `fatigue-200` between rows, including the large essay rows on Home, where the rule sits centred in the gap between titles and there is none above the first row or below the last. No boxes. Radius 0 everywhere except the loupe.
 - **Timeline:** Now on Home and `/now/` share one device: a vertical 1px `fatigue-200` spine to the left of the titles, with a 9px square node per entry, solid `ink` for the newest and `paper` with a 1px `fatigue` outline for the rest. Home shows the newest three, dates left of the spine and the newest title larger, and its spine runs on past the last node toward Full timeline; at 820px and below the date sits above the title and the spine is at the left edge.
 - **Header:** monogram left (with the wordmark on every page except Home, where the name is already the h1); plain text links right. "Work with me" is last, set apart, in `fatigue-700` with an underline: a link, not a filled button (it turns `ink` on the Work with me pages). No border, no blur, not sticky. The wordmark text hides at 820px and below.
-- **Footer:** elsewhere links as plain text, then a dithered lily bed across the bottom (ink and fatigue) as a static PNG: the full bed on Home, a 300px short bed on every other page. Folio.
+- **Footer:** elsewhere links as plain text, then a dithered lily bed across the bottom (ink and fatigue) as a static PNG: the full bed on Home, a 300px short bed on every other page. The bed is the last thing on the page: nothing sits below it.
 - **Page ending:** Home, Projects, project pages, About and Now end with the same plain close: the green Work with me button, then the email address. Thoughts, articles, Gallery and sets have no close. Work with me, program and tier pages end in their own form or existing button, which is that page's one green fill.
 
 ## 7. Copy rules

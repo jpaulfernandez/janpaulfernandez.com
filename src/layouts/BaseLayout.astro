@@ -178,7 +178,7 @@ const isNavActive = (href: string) => {
     <a href="#main" class="skip-link">Skip to content</a>
 
     <div class="sheet" transition:persist="sheet" aria-hidden="true"></div>
-    <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+    <i class="crop tl"></i><i class="crop tr"></i>
 
     <header class="head shell">
       <a
@@ -248,10 +248,9 @@ const isNavActive = (href: string) => {
             >{link.label}</a>
           </li>
         ))}
-        <li class="copyright">© {year} Paul Fernandez</li>
+        <li class="copyright">© {year} Paul Fernandez{' '}{folio > 0 && <span class="folio mono">{String(folio).padStart(2, '0')}</span>}</li>
       </ul>
       <div class:list={['bed', { 'bed-full': isHome }]} aria-hidden="true"></div>
-      <p class="folio shell mono">{folio > 0 && String(folio).padStart(2, '0')}</p>
     </footer>
 
     <script>
@@ -270,8 +269,6 @@ const isNavActive = (href: string) => {
       }
       .tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
       .tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
-      .bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
-      .br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
 
       /* ---- Page wipe (scripts/proof.ts) ----------------------------------
        * Under the header, so the header stays put. The edge is one 8x30
@@ -347,7 +344,7 @@ const isNavActive = (href: string) => {
         background: url('../assets/lily-bed-short.png') 50% 100% / calc(960 * var(--px)) auto repeat-x;
         image-rendering: pixelated;
       }
-      .folio { min-height: calc(1.5em + 42px); padding-block: 16px 26px; text-align: right; }
+      .folio { margin-left: 16px; }
 
       @media (min-width: 821px) {
         .bed-full { --px: 3px; }

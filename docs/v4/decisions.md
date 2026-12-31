@@ -33,6 +33,7 @@ Paul said on 2026-12-26 that he is not watching the session and will go with the
 | 27 | Project pages no longer show visible breadcrumbs; the breadcrumb structured data is unchanged. | Recommended (build stage B) | Restore `Breadcrumbs` in `projects/[slug].astro`. |
 | 28 | In essays, diagrams and tables (PNG images) run wider than the text column so their small type stays readable; photographs hold the measure. | Recommended (build stage B) | `ProseImage.astro`. |
 | 29 | The display font file is the 146 KB one that carries optical size, width and weight together; the 88 KB width-only file loses the display drawing. | Recommended (build stage A) | Swap the import and preload. |
+| 30 | The page ends on the lilies, with no white strip below them (Paul, 2026-12-31). To allow that, the folio moved up beside the copyright and the two bottom crop marks went. | Paul asked for the strip to go; the folio and crop mark calls are recommended | Restore the folio row and `.bl`/`.br` in `BaseLayout.astro`. |
 
 ## Still Paul's to supply or confirm
 

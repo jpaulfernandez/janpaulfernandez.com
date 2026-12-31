@@ -93,12 +93,10 @@ export const { getStaticPaths, GET } = await OGImageRoute({
     return {
       title: pageData.title,
       description: pageData.description,
-      bgGradient: [[255, 255, 255]],       // paper #FFFFFF
-      border: {
-        color: [90, 102, 56],              // fatigue #5A6638
-        width: 12,
-        side: 'block-end'
-      },
+      // Lilies on fatigue-100 over a fatigue edge (docs/v4/florals). The image
+      // covers the card; the border is only there to keep the words off them.
+      bgImage: { path: './src/assets/og-lilies.png', fit: 'fill' },
+      border: { color: [238, 240, 228], width: 240, side: 'inline-end' },
       padding: 60,
       // The header cut of the monogram in ink, as a PNG: the canvas has no SVG.
       logo: { path: './src/assets/logo/jpf-lily-og.png', size: [110] },

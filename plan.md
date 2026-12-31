@@ -125,6 +125,7 @@ Paul asked for a full visual redesign that keeps content and IA: zine and analog
 - [x] (2026-12-26) 37.8 Verify: build, `astro check` (0 errors), 77 tests, JS per page about 37–39 KB gzip, no-JS and reduced-motion passes, no overflow at 320–1440 on all 37 pages, one h1 per page. Headless Chrome only: a real phone, Safari, Firefox, Windows at 125%, axe on the stage C pages, Lighthouse and the live redirects on a Vercel preview are still to do (see Blocked)
 - [x] (2026-12-26) 37.9 Paul's review fixes: a hairline between the Home Thoughts rows; Home's Now block and `/now/` drawn as a timeline (spine and square nodes)
 - [x] (2026-12-31) 37.10 White strip below the footer removed (asked for by Paul): the folio sits beside the copyright, bottom crop marks dropped
+- [x] (2026-12-31) 37.11 Asked for by Paul: lily sprigs on section rules, a picture on every Thoughts row (cover or share card), share cards with lilies, Home hero from HONNE frame 14 (decisions 31–34)
 - [x] (2026-12-26) **Phase 37 Definition of Done** (Paul reviewed the local build, asked for the two fixes in 37.9, then said to commit and deploy)
 
 ## Out of scope — do not build

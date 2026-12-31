@@ -14,13 +14,14 @@ import { getPublishedThoughts } from '../lib/thoughts';
 import { getProjects, recentProjects, splitByPicture } from '../lib/projects';
 import { formatDate } from '../lib/dates';
 import portrait from '../assets/paul.webp';
+// Frame 14 of the HONNE set, cropped to the guitarist.
+import heroPhoto from '../assets/home-hero.webp';
 
 const homeEntry = await getEntry('home', 'home');
 const workWithMe = await getEntry('workWithMe', 'workWithMe');
-const heroSet = await getEntry('gallery', 'daniel-caesar-at-wanderland');
-const heroPhoto = heroSet?.data.photos.find((p) => p.image.src.includes('daniel-03'));
-if (!homeEntry || !workWithMe || !heroSet || !heroPhoto) {
-  throw new Error('The home or workWithMe singleton, or the hero photograph, is missing.');
+const heroSet = await getEntry('gallery', 'honne-at-wanderland');
+if (!homeEntry || !workWithMe || !heroSet) {
+  throw new Error('The home or workWithMe singleton, or the hero gallery set, is missing.');
 }
 const { heroStatement, heroWho } = homeEntry.data;
 const { modes } = workWithMe.data;
@@ -60,12 +61,12 @@ const seoData = [
     <div class="cols hero">
       <p class="who">{heroWho}</p>
       <div class="plate">
-        <button type="button" class="dev" data-dev="brush" data-key="daniel-03" data-seed=".63,.11,.23">
+        <button type="button" class="dev" data-dev="brush" data-key="home-hero" data-seed=".25,.17,.2">
           <span class="sr-only">Develop the photograph.</span>
           <Image
-            src={heroPhoto.image}
-            alt={heroPhoto.caption ?? ''}
-            widths={[640, 900, 1280, 1800]}
+            src={heroPhoto}
+            alt="A guitarist in an oversized cartoon head with a yellow beanie and round red glasses, playing in front of a red stage set."
+            widths={[640, 900, 1280, 1488]}
             sizes="(max-width: 820px) 100vw, 66vw"
             loading="eager"
             fetchpriority="high"
@@ -79,7 +80,7 @@ const seoData = [
   </div>
 
   <section class="sec shell" aria-labelledby="h-thoughts">
-    <div class="sec-top">
+    <div class="sec-top sprig">
       <h2 id="h-thoughts" class="sec-title">Thoughts</h2>
       <a class="link mk hit" href="/thoughts/">All thoughts</a>
     </div>
@@ -109,7 +110,7 @@ const seoData = [
   </section>
 
   <section class="sec now shell" aria-labelledby="h-now">
-    <div class="cols rule">
+    <div class="cols rule sprig sprig-bud">
       <h2 id="h-now" class="sec-title">Now</h2>
       <div class="list">
         <ul>
@@ -126,7 +127,7 @@ const seoData = [
   </section>
 
   <section class="sec end shell" aria-labelledby="h-end">
-    <div class="cols rule">
+    <div class="cols rule sprig sprig-open">
       <div class="say">
         <h2 id="h-end">{heroStatement}</h2>
         <ul class="ways">

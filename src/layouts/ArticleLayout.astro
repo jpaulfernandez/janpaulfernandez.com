@@ -88,7 +88,7 @@ const back = nextPost ? prevPost : null;
       </button>
     )}
 
-    <div class:list={['cols body', { rule: !cover }]}>
+    <div class:list={['cols body', { 'rule sprig': !cover }]}>
       {showToc && (
         <>
           <details class="toc">
@@ -109,7 +109,7 @@ const back = nextPost ? prevPost : null;
   <div class="sec shell">
     {onward && (
       <nav aria-label="Pagination">
-        <div class="sec-top">
+        <div class="sec-top sprig sprig-open">
           <h2 class="sec-title">{nextPost ? 'Next' : 'Previous'}</h2>
         </div>
         <p class="display onward"><a href={`/thoughts/${onward.id}/`}><span class="mk">{onward.data.title}</span></a></p>

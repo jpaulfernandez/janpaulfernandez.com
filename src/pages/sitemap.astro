@@ -145,8 +145,8 @@ const seoData = [
       </p>
     </div>
 
-    {lists.map(({ id, heading, rows, words }) => (
-      <section class="part cols" aria-labelledby={id}>
+    {lists.map(({ id, heading, rows, words }, i) => (
+      <section class:list={['part cols', { 'sprig sprig-bud': i === 0 }]} aria-labelledby={id}>
         <h2 id={id} class="sec-title">{heading}</h2>
         <div class="part-body">
           {rows && (

@@ -75,9 +75,9 @@ const seoData = [
     </div>
   </div>
 
-  {years.map(({ year, items }) => (
+  {years.map(({ year, items }, i) => (
     <section class="year shell" aria-labelledby={`y${year}`}>
-      <div class="rule">
+      <div class:list={['rule', { sprig: i === 0 }]}>
         <h2 id={`y${year}`} class="sec-title-big">{year}</h2>
         {items.map(({ data, Content, id, dayLabel }) => (
           <article class="cols">

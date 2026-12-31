@@ -1,6 +1,6 @@
 ---
-// One essay on the Thoughts index and the topic pages: title and excerpt,
-// the cover if there is one, the date at the right edge. Goes in a
+// One essay on the Thoughts index and the topic pages: title and excerpt, its
+// picture (the cover, or else the card it is shared with), the date. Goes in a
 // `<ul class="post-list">`. The data attributes feed the Thoughts filter,
 // which hides the row with the `hidden` utility, so no rule here may set
 // `display` on the <li> itself.
@@ -14,23 +14,27 @@ interface Props {
 
 const { id, data } = Astro.props.post;
 const { title, type, topics, excerpt, publishedDate, cover } = data;
+// `trailingSlash: 'always'` makes the dev server want the slash; the built file has none.
+const card = `/og/${id}.png${import.meta.env.DEV ? '/' : ''}`;
 ---
 
-<li class:list={['post-row cols', { 'has-cover': cover }]} data-type={type} data-topics={topics?.join(',')}>
+<li class="post-row cols" data-type={type} data-topics={topics?.join(',')}>
   {/* h2: both callers render this directly under the page h1. */}
   <div class="txt">
     <h2><a href={`/thoughts/${id}/`} class="stretch"><span class="mk">{title}</span></a></h2>
     {excerpt && <p class="subtext">{excerpt}</p>}
   </div>
   {/* Too small to dither: the real picture. */}
-  {cover && (
+  {cover ? (
     <Image
       src={cover}
       alt=""
       class="cover"
       widths={[240, 480, 800, 1200]}
-      sizes="(max-width: 820px) 100vw, 16vw"
+      sizes="(max-width: 820px) 100vw, 24vw"
     />
+  ) : (
+    <img src={card} alt="" class="cover" width="1200" height="630" loading="lazy" decoding="async" />
   )}
   <time class="mono" datetime={publishedDate}>{formatDate(publishedDate)}</time>
 </li>
@@ -39,8 +43,7 @@ const { title, type, topics, excerpt, publishedDate, cover } = data;
   .post-row { position: relative; align-items: baseline; padding-block: 26px 30px; }
   /* A hairline only under a row that shows, so filtering never leaves one on top. */
   :global(.post-row:not(.hidden) ~ .post-row) { border-top: 1px solid var(--line); }
-  .txt { grid-column: 1 / 10; }
-  .has-cover .txt { grid-column: 1 / 8; }
+  .txt { grid-column: 1 / 8; }
   h2 {
     font-size: clamp(1.5rem, 3.1vw, 2.875rem);
     letter-spacing: -0.012em;
@@ -48,18 +51,18 @@ const { title, type, topics, excerpt, publishedDate, cover } = data;
   }
   .subtext { max-width: 60ch; margin-top: 10px; text-wrap: pretty; }
   .cover {
-    grid-column: 9 / 11;
+    grid-column: 8 / 11;
     align-self: start;
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 40 / 21;                /* the share card's */
     object-fit: cover;
     margin-top: 6px;
   }
   time { grid-column: 11 / 13; text-align: right; }
 
   @media (max-width: 820px) {
-    .txt, .has-cover .txt, .cover, time { grid-column: 1 / -1; }
+    .txt, .cover, time { grid-column: 1 / -1; }
     .cover { order: -1; margin: 0 0 18px; }
     h2 { font-size: clamp(1.5rem, 6.6vw, 2.5rem); }
     time { text-align: left; margin-top: 12px; }

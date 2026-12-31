@@ -34,11 +34,14 @@ Paul said on 2026-12-26 that he is not watching the session and will go with the
 | 28 | In essays, diagrams and tables (PNG images) run wider than the text column so their small type stays readable; photographs hold the measure. | Recommended (build stage B) | `ProseImage.astro`. |
 | 29 | The display font file is the 146 KB one that carries optical size, width and weight together; the 88 KB width-only file loses the display drawing. | Recommended (build stage A) | Swap the import and preload. |
 | 30 | The page ends on the lilies, with no white strip below them (Paul, 2026-12-31). To allow that, the folio moved up beside the copyright and the two bottom crop marks went. | Paul asked for the strip to go; the folio and crop mark calls are recommended | Restore the folio row and `.bl`/`.br` in `BaseLayout.astro`. |
+| 31 | Small lilies stand on some section rules, up to three a page, from the same drawing as the footer. | Paul asked for a subtle floral element throughout; the form and places are recommended | Remove the `sprig` classes. |
+| 32 | Every row on the Thoughts list and topic pages has a picture: the cover where there is one, else the share (OG) card. | Paul asked for the OG image; keeping the two covers instead of their text cards is recommended | In `PostListItem.astro`, always use `card`. |
+| 33 | All share cards now have lilies on a pale green ground, so they work as pictures in the list. | Recommended | `bgImage` and `border` in `src/pages/og/[...route].ts`. |
+| 34 | The Home hero is a crop of HONNE frame 14: the same guitarist as the photograph Paul sent (frame 12), which he asked not to use directly. | Paul asked for one like it; the frame and crop are recommended | Swap `home-hero.webp`. |
 
 ## Still Paul's to supply or confirm
 
 - Covers or screenshots for Eyelicium, PHVote 2019, PHVote 2022, Anakloud, PSBank account opening and the Rappler CMS migration; covers for the four essays that have none.
-- Which photograph is the Home hero. The mockup uses `daniel-03` (the rainbow flare arch at Wanderland); `wanderland-02` is the alternate.
 - Whether the repeated "Enquire" links on Work with me can be reduced.
 - An Oddhalls spread exported with his own concert photographs would suit the Home project row better than the current app screenshot.
 - The email address could not be written into new files by the agents (a privacy hook on this machine blocks it). The build reuses the existing constant; check that it shows where expected.
